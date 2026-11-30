@@ -11,28 +11,28 @@ class WeaponPickup : MonoBehaviour
     /// filename
     /// </summary>
     [SerializeField, Tooltip("Resources/Weapons file to use")]
-    string itemName; 
+    internal string itemName; 
 
     private Weapon weapon;
 
     void Start()
     {
         // Spawn an instance of the weapon prefab so we can pick up the weapon
+        GameObject go = WeaponManager.GetWeaponObjectByName(itemName);
+        weapon = go.GetComponent<Weapon>();
 
-        weapon = WeaponManager.GetWeaponByName(itemName);
-
-        GameObject.Instantiate(weapon, transform.position, Quaternion.identity); // we don't care about this
+        // child object
+        GameObject.Instantiate(go, transform.position, transform.rotation, transform); // we don't care about this
     }
 
     void FixedUpdate()
     {
         // todo: make configurable?
-        transform.localEulerAngles = transform.localEulerAngles + new Vector3(0, 5, 0); // spin around
+        transform.localEulerAngles = transform.localEulerAngles + new Vector3(0, 3, 0); // spin around
     }
 
     private void OnTriggerEnter()
     {
-
         if (weapon == null)
             Debug.LogWarning("WeaponPickup::OnTriggerEnter - weapon " + itemName + " doesn't exist...Add it to the Weapons folder...");
 

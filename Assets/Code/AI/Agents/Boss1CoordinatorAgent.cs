@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 
 /// <summary>
@@ -15,7 +16,9 @@ class Boss1CoordinatorAgent : Agent
     {
         internal int maxNumOfCars;
         internal int carSpawnTime;
-
+        internal int numOfPickups;
+        internal int numPickupsPerPhase;
+        internal Vector3 pickupRadius;
         /// <summary>
         /// (maxNumOfCars / carSpawnTIme)
         /// </summary>
@@ -54,18 +57,39 @@ class Boss1CoordinatorAgent : Agent
         ConfigParser.Parse(bossCoordinatorText.text);
 
         bool success = int.TryParse(ConfigParser.GetValue("Spawn", "NumOfCars"), out coordinator.maxNumOfCars)
-        | int.TryParse(ConfigParser.GetValue("Spawn", "CarSpawnTime"), out coordinator.carSpawnTime);
+        | int.TryParse(ConfigParser.GetValue("Spawn", "CarSpawnTime"), out coordinator.carSpawnTime)
+        | int.TryParse(ConfigParser.GetValue("Spawn", "NumOfPickups"), out coordinator.numOfPickups)
+        | int.TryParse(ConfigParser.GetValue("Spawn", "NumPickupsPerPhase"), out coordinator.numPickupsPerPhase)
+        | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusX"), out coordinator.pickupRadius.x)
+        | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusY"), out coordinator.pickupRadius.y)
+        | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.pickupRadius.z);
 
         if (!success)
             Debug.LogWarning("Boss1CoordinatorAgent::LoadConfig - failed to load some parameters! Maybe it doesn't matter");
+        
+        Debug.Log("Spawning pickups");
+
+        for (int i = 0; i < coordinator.numOfPickups; i++)
+        {
+            Vector3 newPos = transform.position + new Vector3(Random.Range(0.0f, 1.0f) * coordinator.pickupRadius.x, 
+            Random.Range(0.0f, 1.0f) * coordinator.pickupRadius.y,
+            Random.Range(0.0f, 1.0f) * coordinator.pickupRadius.z);
+
+            // shouldn't need a manager
+            GameObject go = new("PickupContainer " + i);
+            go.transform.position = newPos;
+            
+            WeaponPickup pickup = go.AddComponent<WeaponPickup>();
+            pickup.itemName = "Rocket Launcher";
+        }
     }
 
     /// <summary>
     /// handle the GOAP spawn phase
     /// </summary>
     private void HandleSpawnPhase()
-    {
-        Debug.Log("SPAWN PHASE");
+    {        
+        Debug.Log("Spawning enemy cars...");
         
         if (!spawnPhaseTimer.HasStarted())
             spawnPhaseTimer.Start(coordinator.carSpawnTime);
