@@ -25,7 +25,15 @@ class WeaponPickup : MonoBehaviour
 
         sphereCollider = gameObject.AddComponent<SphereCollider>();
         sphereCollider.center = Vector3.zero;
-        sphereCollider.radius = 1.0f;
+
+        if (weapon.collisionRadius == 0.0f)
+        {
+            Debug.LogWarning("Weapon " + weapon.itemName + " doesn't have a collision radius set. Setting it to 1...");
+            sphereCollider.radius = 1.0f;  
+        }
+        else
+            sphereCollider.radius = weapon.collisionRadius;
+            
         sphereCollider.isTrigger = true; 
 
         // child object
@@ -42,6 +50,8 @@ class WeaponPickup : MonoBehaviour
     {
         //todo: add a sound
         Debug.Log("Trigger entered");
+
+        AudioManager.PlayAudioAtCameraPosition("Game_Pickup");
 
         if (weapon == null)
             Debug.LogWarning("WeaponPickup::OnTriggerEnter - weapon " + itemName + " doesn't exist...Add it to the Weapons folder...");

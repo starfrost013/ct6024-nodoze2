@@ -66,4 +66,8 @@ class Inventory
             Debug.LogError("Inventory::RemoveItem - item was not in the list!");
     }
 
+    public void UpdateItems()
+    {
+        
+    }
 }

@@ -71,9 +71,9 @@ class Boss1CoordinatorAgent : Agent
 
         for (int i = 0; i < coordinator.numOfPickups; i++)
         {
-            Vector3 newPos = transform.position + new Vector3(Random.Range(0.0f, 1.0f) * coordinator.pickupRadius.x, 
-            Random.Range(0.0f, 1.0f) * coordinator.pickupRadius.y,
-            Random.Range(0.0f, 1.0f) * coordinator.pickupRadius.z);
+            Vector3 newPos = transform.position + new Vector3(Random.Range(-1.0f, 1.0f) * coordinator.pickupRadius.x, 
+            Random.Range(-1.0f, 1.0f) * coordinator.pickupRadius.y,
+            Random.Range(-1.0f, 1.0f) * coordinator.pickupRadius.z);
 
             // shouldn't need a manager
             GameObject go = new("PickupContainer " + i);
