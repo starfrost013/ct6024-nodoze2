@@ -15,11 +15,18 @@ class WeaponPickup : MonoBehaviour
 
     private Weapon weapon;
 
+    private SphereCollider sphereCollider; 
+
     void Start()
     {
         // Spawn an instance of the weapon prefab so we can pick up the weapon
         GameObject go = WeaponManager.GetWeaponObjectByName(itemName);
         weapon = go.GetComponent<Weapon>();
+
+        sphereCollider = gameObject.AddComponent<SphereCollider>();
+        sphereCollider.center = Vector3.zero;
+        sphereCollider.radius = 1.0f;
+        sphereCollider.isTrigger = true; 
 
         // child object
         GameObject.Instantiate(go, transform.position, transform.rotation, transform); // we don't care about this
@@ -28,16 +35,17 @@ class WeaponPickup : MonoBehaviour
     void FixedUpdate()
     {
         // todo: make configurable?
-        transform.localEulerAngles = transform.localEulerAngles + new Vector3(0, 3, 0); // spin around
+        transform.localEulerAngles = transform.localEulerAngles + new Vector3(0, 2, 0); // spin around
     }
 
-    private void OnTriggerEnter()
+    void OnTriggerEnter(Collider other)
     {
+        //todo: add a sound
+        Debug.Log("Trigger entered");
+
         if (weapon == null)
             Debug.LogWarning("WeaponPickup::OnTriggerEnter - weapon " + itemName + " doesn't exist...Add it to the Weapons folder...");
-
         else
             GameManager.player.stats.inventory.AddItem(weapon);
-
     }
 }

@@ -2,9 +2,9 @@
 
 NumOfCars = 8
 CarSpawnTime = 5000
-NumOfPickups = 20
-NewPickupsPerHase = 5
+NumOfPickups = 10
+NewPickupsPerPhase = 3
 
-PickupRadiusX = 50
-PickupRadiusY = 0.5
-PickupRadiusZ = 50
+PickupRadiusX = 80
+PickupRadiusY = 0.1
+PickupRadiusZ = 80
