@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Timeline;
 
 /// <summary>
 /// Weapon
@@ -68,12 +67,6 @@ public class Weapon : Item
     internal WeaponState state; 
 
     private AttackActivationType activationType; 
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
     public void LoadConfig()
     {
@@ -182,9 +175,35 @@ public class Weapon : Item
             attacks[2].Execute();
     }
 
-    internal virtual void Fire()
+    void FixedUpdate()
     {
-        
+        foreach (Attack attack in attacks)
+        {
+            if (attack.active)
+                attack.FixedUpdate();
+        }    
+    }
+    
+    // for non-rigidbody 
+
+    void OnTriggerEnter(Collider other)
+    {
+        foreach (Attack attack in attacks)
+        {
+            if (attack.active)
+                attack.OnTriggerEnter(other);
+        }
+    }
+
+    // for rigidbody
+    
+    void OnCollisionEnter(Collision other)
+    {
+         foreach (Attack attack in attacks)
+        {
+            if (attack.active)
+                attack.OnCollisionEnter(other);
+        }       
     }
 
 }

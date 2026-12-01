@@ -1,0 +1,8 @@
+; Rocket tuning file (loaded specially by AttackRocket.cs)
+; WARNING: VERY BAD
+
+[Tuning]
+
+VelocityTowardsTarget = 3.0 ; it does some basic vector 
+Damage = 15                 ; damage on hit to the victim
+Lifespan = 1800             ; lifespan in ticks (60/second) of the rocket before it dies

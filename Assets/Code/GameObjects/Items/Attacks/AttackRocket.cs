@@ -1,16 +1,32 @@
 using UnityEngine;
 
+/// <summary>
+/// A rocket ranged attack.
+/// 
+/// Todo: Make this a generic projectile ranged attack class ?!
+/// </summary>
 class AttackRocket : Attack
 {
     /// <summary>
     /// the game object controlled by this attack 
     /// </summary>
     private GameObject gameObject;
-    
+    private GameObject gameObjectInWorld;
+
     /// <summary>
-    /// the rocket's target location
+    /// load the config of this attack
     /// </summary>
-    internal Vector3 targetLocation;
+    private TextAsset configAsset;
+
+    private Vector3 targetDirection;
+
+    internal float velocityTowardsTarget;
+    
+    internal int damage;
+
+    internal int timeToLive;
+
+    internal uint deathTimer;
 
     private const string ROCKET_PATH = "WeaponAmmo/WeaponRocketAmmo";
 
@@ -19,8 +35,6 @@ class AttackRocket : Attack
         Idle = 0,
         Fire,
         Travelling,
-        Miss,
-        Hit,
     };
 
     private AttackPhase phase = AttackPhase.Idle;
@@ -35,17 +49,38 @@ class AttackRocket : Attack
             return false;
         }
 
+        configAsset = AssetManager.LoadAsset<TextAsset>(ROCKET_PATH);
+
+        ConfigParser.Parse(configAsset.text);
+
+        bool success = float.TryParse(ConfigParser.GetValue("Tuning", "VelocityTowardsTarget"), out velocityTowardsTarget)
+        | int.TryParse(ConfigParser.GetValue("Tuning", "Damage"), out damage)
+        | int.TryParse(ConfigParser.GetValue("Tuning", "TimeToLive"), out timeToLive);
+
+        if (!success)
+        {
+            Debug.LogError("AttackRocket::Load - Rocket configuration INI file was missing some tuning parameters...the weapon won't work!");
+            return false;         
+        }
+
         return true; 
     }
 
     public override void Execute()
     {
+        base.Execute();
+
         if (gameObject == null)
             return;
 
         phase = AttackPhase.Fire;
+    }
 
-        gameObject = GameObject.Instantiate(gameObject);
+    private void Reset()
+    {
+        deathTimer = 0; 
+        GameObject.Destroy(gameObjectInWorld);
+        gameObjectInWorld = GameObject.Instantiate(gameObject, weapon.transform.position, Quaternion.identity);
     }
 
     public override void FixedUpdate()
@@ -57,6 +92,42 @@ class AttackRocket : Attack
         {
             case AttackPhase.Idle:
                 break;
+            case AttackPhase.Fire:
+                gameObjectInWorld = GameObject.Instantiate(gameObject, weapon.transform.position, Quaternion.identity);
+                
+                targetDirection = gameObject.transform.position;
+                targetDirection.Normalize();
+                
+                phase = AttackPhase.Travelling;
+                break;
+            case AttackPhase.Travelling:
+                gameObject.transform.position += targetDirection * velocityTowardsTarget;
+                
+                if (deathTimer > timeToLive)
+                {
+                    Reset();
+                    break;    
+                }
+
+                deathTimer++;
+
+                break;
         }
+    }
+
+    public override void OnTriggerEnter(Collider other)
+    {
+        // TODO : BOMB EFFECT 
+
+        // did it hit a car?
+        Car car = other.gameObject.GetComponent<Car>();
+
+        if (car != null)
+        {
+            Debug.Log("Hit a car");
+            car.health -= velocityTowardsTarget;
+        }
+        
+        Reset();
     }
 }
