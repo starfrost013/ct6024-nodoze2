@@ -31,4 +31,9 @@ public class Item : MonoBehaviour
     /// the description of the item
     /// </summary>
     internal string description;
+
+    /// <summary>
+    /// Inventory preview image path
+    /// </summary>
+    internal string inventoryPreviewImagePath;
 }

@@ -99,6 +99,9 @@ public class Weapon : Item
             Debug.LogWarning("Weapon::LoadConfig - some weapon parameters failed to load - this may be a problem");
         
         success = int.TryParse(ConfigParser.GetValue("Attacks", "NumAttacks"), out numAttacks);
+        
+        // optional. load the image path
+        inventoryPreviewImagePath = ConfigParser.GetValue("Weapon", "InventoryPreviewImagePath");
 
         if (!success)
         {
