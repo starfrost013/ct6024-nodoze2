@@ -86,7 +86,7 @@ abstract class Race
 
         // enable race and inventory ui. if it is disabled add it
 
-        if (UIManager.GetUIByName(INVENTORY_UI_NAME) != null)
+        if (UIManager.GetActiveUIByName(INVENTORY_UI_NAME) != null)
             UIManager.EnableUI(INVENTORY_UI_NAME);
         else
             UIManager.AddUI(INVENTORY_UI_NAME);

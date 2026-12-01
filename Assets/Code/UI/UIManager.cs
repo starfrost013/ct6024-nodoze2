@@ -1,6 +1,8 @@
 using JetBrains.Annotations;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 
 /// <summary>
@@ -49,6 +51,30 @@ static class UIManager
         return null;
     }
 
+    internal static GameObject GetActiveUIByName(string name)
+    {       
+         // hack for stupid god forsaken worst ever system ever invented by ME
+        // if unity already killed the ui, delete it and return
+        for (int i = 0; i < currentMenus.Count; i++)
+        {
+            GameObject menu = currentMenus[i];
+
+            if (menu.IsUnityNull())
+            {
+                currentMenus.Remove(menu);
+                i--;
+            }       
+        }
+
+        foreach (GameObject menu in currentMenus)
+        {
+            if (menu.name == name)
+                return menu;
+        }
+
+        return null;
+    }
+
     internal static void AddUI(string name)
     {
         GameObject menu = GetUIByName(name);
@@ -67,7 +93,7 @@ static class UIManager
 
     internal static void DestroyUI(string name)
     {
-        GameObject ui = GetUIByName(name);
+        GameObject ui = GetActiveUIByName(name);
 
         if (ui != null)
         {
@@ -81,7 +107,7 @@ static class UIManager
     
     internal static void EnableUI(string name)
     {
-        GameObject ui = GetUIByName(name);
+        GameObject ui = GetActiveUIByName(name);
 
         if (ui != null)
             ui.SetActive(true);
@@ -91,7 +117,7 @@ static class UIManager
 
     internal static void DisableUI(string name)
     {
-        GameObject ui = GetUIByName(name);
+        GameObject ui = GetActiveUIByName(name);
 
         if (ui != null)
             ui.SetActive(false);

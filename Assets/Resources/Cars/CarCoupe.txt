@@ -3,7 +3,7 @@
 [Info]
 Name = Renope LeBaguette Coupe 7000S
 Description = Devastating. If it doesn't overcome you with its pure understeer, it won't fail you on the road.
-HandlingText = Oh god, that's a harsh fucker
+HandlingText = Turn it 5 degrees and it adds an extra 200!
 SpeedText = Not really that fast but its always gets there
 ReliabilityText = Can cross Mount Everest
 

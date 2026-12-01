@@ -31,5 +31,8 @@ class GameModeCarSelect : GameMode
 
     }
     
-    internal override void OnLeave() { } 
+    internal override void OnLeave()
+    {
+        UIManager.DestroyUI(MENU_NAME_SELECT_CAR);
+    } 
 }

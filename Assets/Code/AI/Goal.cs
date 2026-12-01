@@ -12,7 +12,7 @@ enum GoalState
     /// <summary>
     /// this goal is being performed
     /// </summary>
-    Active =2, 
+    Active = 2, 
 
     Completed = 3,
 }
@@ -20,6 +20,7 @@ enum GoalState
 class Goal
 {
     protected GoalState state; 
+    virtual protected int Priority => 1;     
 
     virtual protected bool CheckPrerequisites()
     {
@@ -30,4 +31,5 @@ class Goal
     {
         return false;
     }
+
 }

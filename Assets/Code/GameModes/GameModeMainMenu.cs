@@ -17,5 +17,8 @@ internal class GameModeMainMenu : GameMode
 
     internal override void OnFixedUpdate() { }
 
-    internal override void OnLeave() { }
+    internal override void OnLeave()
+    {
+        UIManager.DestroyUI(MENU_NAME_START_SCREEN);
+    }
 }
