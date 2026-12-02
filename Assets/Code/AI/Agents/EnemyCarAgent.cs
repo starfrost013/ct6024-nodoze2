@@ -20,6 +20,8 @@ class EnemyCarAgent : Agent
     public void Spawn(GameObject carToInstantiate)
     {
         car = CarDead.GetUndeadCloneOfCar(carToInstantiate);
+
+        
     }
 
     internal override void FixedUpdate()

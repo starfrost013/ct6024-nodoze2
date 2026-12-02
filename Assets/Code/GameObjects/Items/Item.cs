@@ -36,4 +36,8 @@ public class Item : MonoBehaviour
     /// Inventory preview image path
     /// </summary>
     internal string inventoryPreviewImagePath;
+
+    public virtual void FixedUpdate() { }
+
+    public virtual void Update() { }
 }

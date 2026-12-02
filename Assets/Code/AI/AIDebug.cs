@@ -13,6 +13,7 @@ static class AIDebug
 
     public static void DrawDebugUIWindow(int windowId)
     {
+        GUI.skin.label.fontSize = 11;
         GUI.Label(new(0, 20, 100, 20), "Select Agent"); 
 
         inputBox.position = new(0, 40);

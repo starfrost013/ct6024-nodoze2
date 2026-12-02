@@ -10,10 +10,18 @@ class Agent : MonoBehaviour
 {
     private List<Sensor> sensors = new(); 
 
+    protected Blackboard blackboard = new();
+
+    /// <summary>
+    /// evaluation of this is skipped if this is false, e.g. for not real shiz...
+    /// </summary>
+    protected bool active;
+
+    protected GoalPlanner planner;
+
     internal virtual void Start()
     {
         AIManager.Add(this);
-        
     }
 
     internal virtual void OnEvent(AIEventType evt)

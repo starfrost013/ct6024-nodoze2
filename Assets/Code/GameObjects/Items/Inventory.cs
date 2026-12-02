@@ -1,3 +1,9 @@
+//
+// ND2 (Nodoze-2) UoG
+// Version 1.0 (CT5010): © 2025-2026 NotDominoes Team 
+// Version 2.0 (CT6024): © 2025-2027 Connor Hyde (starfrost)
+//
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -66,8 +72,20 @@ class Inventory
             Debug.LogError("Inventory::RemoveItem - item was not in the list!");
     }
 
+    
     public void UpdateItems()
     {
-        
+        foreach (Item item in items)
+        {
+            item.Update();
+        }     
+    }
+
+    public void FixedUpdateItems()
+    {
+        foreach (Item item in items)
+        {
+            item.FixedUpdate();
+        }
     }
 }

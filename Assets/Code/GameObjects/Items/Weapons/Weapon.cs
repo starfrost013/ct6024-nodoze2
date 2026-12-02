@@ -137,7 +137,7 @@ public class Weapon : Item
     }
      
     // Update is called once per frame
-    void Update()
+    public override void Update()
     {
         if (Mouse.current == null)
             return;
@@ -175,7 +175,7 @@ public class Weapon : Item
             attacks[2].Execute();
     }
 
-    void FixedUpdate()
+    public override void FixedUpdate()
     {
         foreach (Attack attack in attacks)
         {
