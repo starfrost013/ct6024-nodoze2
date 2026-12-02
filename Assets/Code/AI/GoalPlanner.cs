@@ -11,6 +11,7 @@ using System.Linq;
 using NUnit.Framework.Internal;
 using Unity.Collections;
 using Unity.VisualScripting;
+using UnityEngine;
 
 /// <summary>
 /// a goal plan node
@@ -66,8 +67,46 @@ class GoalPlanner
                 usableActions.Add(action);
         }
 
-        Queue<Action> whatToDo = new();
-        return whatToDo;
+        List<GoalPlanNode> leaves = BuildPlanGraph(null, null, blackboard, availableActions, goal);
+
+        if (leaves.Count == 0)
+        {
+            Debug.LogError("GOAP Action Planner did not find a plan...");    
+            return null;
+        }
+
+        GoalPlanNode cheapest = null;
+
+        foreach (GoalPlanNode leaf in leaves)
+        {
+            if (cheapest == null)
+                cheapest = leaf;
+            else
+            {
+                if (leaf.runningCost < cheapest.runningCost)
+                    cheapest = leaf;
+            }
+        }
+
+        List<Action> planList = new();
+        GoalPlanNode currentNode = cheapest;
+
+        // iterate in reverse over everything
+        while (currentNode != null)
+        {
+            while (currentNode.action != null)
+            {
+                planList.Add(currentNode.action);
+            }
+
+            currentNode = currentNode.parent;
+        }
+
+        // reverse it, so it can go into a qeueue
+        planList.Reverse();
+        Queue<Action> result = new(planList);
+
+        return result;
     }
 
     /// <summary>
@@ -79,7 +118,7 @@ class GoalPlanner
     /// <param name="usableActions"></param>
     /// <param name="goal"></param>
     /// <returns></returns>
-    private bool BuildPlanGraph(GoalPlanNode parent, List<GoalPlanNode> leavesList, Blackboard blackboard, List<Action> usableActions, Goal goal)
+    private List<GoalPlanNode> BuildPlanGraph(GoalPlanNode parent, List<GoalPlanNode> leavesList, Blackboard blackboard, List<Action> usableActions, Goal goal)
     {
         Dictionary<string, bool> worldState = blackboard.ExtractWorldStateBooleans();
 
@@ -114,15 +153,15 @@ class GoalPlanner
                 else // give up on this action and build another set of actions
                 {
                     List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);
-                    bool found = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
+                    List<GoalPlanNode> plan = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
 
-                    if (found)
+                    if (plan.Count > 0)
                         success = true;
                 }
             }
         }
 
-        return success; 
+        return leaves; 
     }
 
     private List<Action> GiveUpOnAction(List<Action> actions, Action removeMe)
