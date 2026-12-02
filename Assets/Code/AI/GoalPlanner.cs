@@ -5,8 +5,12 @@
 //
 // GoalPlanner.cs: GOAP orchestration
 
+using System;
 using System.Collections.Generic;
-
+using System.Linq;
+using NUnit.Framework.Internal;
+using Unity.Collections;
+using Unity.VisualScripting;
 
 /// <summary>
 /// a goal plan node
@@ -16,25 +20,174 @@ class GoalPlanNode
     internal GoalPlanNode parent { get; private set; } // is this needed?
     internal Action action { get; private set; } // action
     internal float runningCost { get; private set; }
+
+    /// <summary>
+    /// TODO: CREATE A DESCRIPTOR CLASS THAT CONVERTS THIS TO A BITFIELD !!! THIS IS VERY VERY VERY VERY VERY VERY VERY VERY VERY VERY VERY VERY INEFFICIENT!!
+    /// </summary>
+    internal Dictionary<string, bool> worldState { get; private set; }
+
+
     // should we have the world state here?
 
-    public GoalPlanNode(GoalPlanNode parent, Action action, float runningCost)
+    public GoalPlanNode(GoalPlanNode parent, Action action, float runningCost, Dictionary<string, bool> worldState)
     {
         this.parent = parent;
         this.action = action;
         this.runningCost = runningCost;
+        this.worldState = worldState;
     }
-
 }
  
 class GoalPlanner
 {
     /// <summary>
+    /// this is a stupid thing to reduce the amount of heap memory use
+    /// </summary>
+    private List<string> keysToRemove = new();
+    private Dictionary<string, bool> keysToAdd = new();
+
+    /// <summary>
     /// Plan using the current blackboard
     /// </summary>
     /// <param name="blackboard">The blackboard ot plan from</param>
-    internal void Plan(Blackboard blackboard)
+    internal Queue<Action> Plan(Blackboard blackboard, List<Action> availableActions, Goal goal)
+    {
+        foreach (Action action in availableActions)
+        {
+            action.SetState(ActionState.NoPrerequisite); // reset
+        }
+
+        // In the future it could be a hash se tor something. BUt we'll optimise later...
+        List<Action> usableActions = new();
+
+        foreach (Action action in availableActions)
+        {
+            if (action.CheckPrerequisites(blackboard))
+                usableActions.Add(action);
+        }
+
+        Queue<Action> whatToDo = new();
+        return whatToDo;
+    }
+
+    /// <summary>
+    /// iterates through actions recursively until one is found
+    /// </summary>
+    /// <param name="parent"></param>
+    /// <param name="leavesList"></param>
+    /// <param name="blackboard"></param>
+    /// <param name="usableActions"></param>
+    /// <param name="goal"></param>
+    /// <returns></returns>
+    private bool BuildPlanGraph(GoalPlanNode parent, List<GoalPlanNode> leavesList, Blackboard blackboard, List<Action> usableActions, Goal goal)
     {
         Dictionary<string, bool> worldState = blackboard.ExtractWorldStateBooleans();
+
+        GoalPlanNode root;
+
+        if (parent == null)
+            root = new(null, null, 0, worldState);
+        else    
+            root = parent;
+
+        List<GoalPlanNode> leaves;
+
+        if (leavesList == null)
+            leaves = new();
+        else
+            leaves = leavesList;
+
+        bool success = false;
+
+        foreach (Action action in usableActions)
+        {
+            if (StatesMatch(action.preRequisites, root.worldState))
+            {
+                Dictionary<string, bool> currentState = ApplyStateChange(parent.worldState, action.effects);
+                GoalPlanNode node = new(parent, action, parent.runningCost + action.GetCost(blackboard), currentState);
+
+                if (StatesMatch(goal.goals, currentState))
+                {
+                    leaves.Add(node);
+                    success = true; 
+                }
+                else // give up on this action and build another set of actions
+                {
+                    List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);
+                    bool found = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
+
+                    if (found)
+                        success = true;
+                }
+            }
+        }
+
+        return success; 
+    }
+
+    private List<Action> GiveUpOnAction(List<Action> actions, Action removeMe)
+    {
+        List<Action> newActions = actions;
+
+        foreach (Action action in actions)
+        {
+            if (action != removeMe)
+                newActions.Remove(action);
+        }
+
+        return newActions;
+    }
+
+    private Dictionary<string, bool> ApplyStateChange(Dictionary<string, bool> test, Dictionary<string, bool> change)
+    {
+        Dictionary<string, bool> finalState = test;
+
+        foreach (var kv in change)
+        {
+            bool exists = false; 
+
+            foreach (var kv2 in test)
+            {
+                if (kv2.Equals(kv))
+                {
+                    exists = true; 
+                    keysToAdd.Add(kv.Key, kv.Value);
+                    keysToRemove.Add(kv2.Key);
+                    break;
+                }
+            }
+        
+            
+            if (!exists)
+                keysToAdd.Add(kv.Key, kv.Value);
+        }
+
+        foreach (string key in keysToRemove)
+            finalState.Remove(key);
+
+        foreach (var kv in keysToAdd)
+            finalState.Add(kv.Key, kv.Value);
+
+        keysToRemove.Clear();
+        keysToAdd.Clear();
+        
+        return finalState;
+    }
+
+    private bool StatesMatch(Dictionary<string, bool> toTest, Dictionary<string, bool> target)
+    {
+        // immediately returns
+        // O(n^2) DAMIMT !!!!
+        foreach (var kv in toTest)
+        {
+            foreach (var kv2 in target)
+            {
+                if (kv.Value != kv2.Value)
+                    return false; 
+            }
+        }
+
+        return true;
+
     }
 }

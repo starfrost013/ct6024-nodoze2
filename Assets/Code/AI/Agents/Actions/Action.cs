@@ -1,6 +1,7 @@
 // GOAAAL
 // Each goal type uses the sensors in roder to achieve itself.
 
+using System.Collections.Generic;
 using UnityEngine;
 
 enum ActionState
@@ -34,19 +35,22 @@ enum ActionState
 class Action
 {
     protected ActionState state; 
-    virtual protected int Priority => 1;     
+    virtual protected int Priority => 1;    
+
+    internal Dictionary<string, bool> preRequisites = new(); 
+    internal Dictionary<string, bool> effects = new(); 
 
     /// <summary>
     /// Determines the pre-requisites of this goal
     /// </summary>
     /// <returns></returns>
-    virtual protected bool CheckPrerequisites(Blackboard board)
+    virtual public bool CheckPrerequisites(Blackboard board)
     {
         Debug.LogError("Catastrophic AI Planning Failure of Quasi-Biblical Proportions: OVERRIDE ACTION::CHECKPREREQUSITIES!");
         return false;
     }
 
-    virtual protected bool Perform(Blackboard board)
+    virtual public bool Perform(Blackboard board)
     {
         Debug.LogError("Catastrophic AI Planning Failure of Quasi-Biblical Proportions: OVERRIDE ACTION::PERFORM!");
         return false;
@@ -54,7 +58,9 @@ class Action
 
     public ActionState GetGoalState() { return state; }
 
-    internal virtual float GetCost(Blackboard board)
+    public void SetState(ActionState state) { this.state = state; }
+
+    virtual public float GetCost(Blackboard board)
     {
         Debug.LogError("Catastrophic AI Planning Failure of Quasi-Biblical Proportions: OVERRIDE ACTION::GETCOST!");
         return 0.0f;

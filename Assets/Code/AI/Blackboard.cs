@@ -35,7 +35,13 @@ class BlackboardObject<T>
 
     public void Set(T value)
     {
-
+        if (getter == null)
+        {
+            Debug.LogError("BlackboardObject::Set - HEY! This blackboard object IS POINTLESS!!!");
+            return;
+        }
+        else
+            setter.Invoke(value);
     }
 
     public string name; // is this a good identiifer for a blackbord item ?? idk. Dictionaries are just hash tables internally
@@ -46,7 +52,13 @@ class BlackboardObject<T>
 /// </summary>
 class Blackboard
 {
-    private Dictionary<string, object> entries = new(); 
+    private Dictionary<string, object> _entries = new();
+
+    internal Dictionary<string, object> entries
+    {
+        get { return _entries; }
+        private set { _entries = value; } // to allow for automatic runtime initialisation of _entries 
+    }
 
     public void Add<T>(BlackboardObject<T> blackboardObject)
     {

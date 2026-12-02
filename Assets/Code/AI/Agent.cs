@@ -19,6 +19,7 @@ class Agent : MonoBehaviour
 
     protected GoalPlanner planner;
 
+
     internal virtual void Start()
     {
         AIManager.Add(this);
@@ -33,4 +34,14 @@ class Agent : MonoBehaviour
     {
         
     }
+
+    /// <summary>
+    /// return the goal effects on the world state
+    /// </summary>
+    /// <returns></returns>
+    internal virtual Goal GetGoal()
+    {
+        Debug.LogWarning("WARNING : NO GOALS");
+        return new Goal(); // empty
+    } 
 }
