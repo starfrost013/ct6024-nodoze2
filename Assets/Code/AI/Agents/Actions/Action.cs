@@ -46,13 +46,13 @@ class Action
     /// <returns></returns>
     virtual public bool CheckPrerequisites(Blackboard board)
     {
-        Debug.LogError("Catastrophic AI Planning Failure of Quasi-Biblical Proportions: OVERRIDE ACTION::CHECKPREREQUSITIES!");
+        Debug.LogError("AI Planning: Uh oh: OVERRIDE ACTION::CHECKPREREQUSITIES!");
         return false;
     }
 
     virtual public bool Perform(Blackboard board)
     {
-        Debug.LogError("Catastrophic AI Planning Failure of Quasi-Biblical Proportions: OVERRIDE ACTION::PERFORM!");
+        Debug.LogError("AI Planning: Uh oh: OVERRIDE ACTION::PERFORM!");
         return false;
     }
 
@@ -62,7 +62,7 @@ class Action
 
     virtual public float GetCost(Blackboard board)
     {
-        Debug.LogError("Catastrophic AI Planning Failure of Quasi-Biblical Proportions: OVERRIDE ACTION::GETCOST!");
+        Debug.LogError("AI Planning: Uh oh: OVERRIDE ACTION::GETCOST!");
         return 0.0f;
     }
 }
