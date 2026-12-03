@@ -28,6 +28,22 @@ class Inventory
     }
 
     /// <summary>
+    /// get an item in the inventory by its index
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns>NULL if the itme does not exist, otherwise its inventory</returns>
+    public Item GetItemByIndex(int id)
+    {
+        if (id < 0
+        || id >= items.Count)
+        {
+            return null; 
+        }
+
+        return items[id];
+    }
+
+    /// <summary>
     /// Returns a boolean indicating if inventory item id is activated.
     /// </summary>
     /// <param name="id">The ID of the inventory item to check</param>
