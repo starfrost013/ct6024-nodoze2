@@ -14,5 +14,5 @@ class Goal
         set { _goals = value; } 
     }
 
-    internal virtual bool Achieved() { return false; }
+    internal virtual bool Achieved(Dictionary<string, bool> worldState) { return false; }
 }
