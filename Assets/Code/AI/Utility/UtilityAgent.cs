@@ -1,44 +1,55 @@
 //
 // Utility system
-// (c) 2026 starfrost
+// (c) 2026 starfrost 
 //
 
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 class UtilityAgent : Agent
 {
     private const string UTILITYSYSTEM_PATH = "AI/UtilitySystem";
+    private const int NUM_MOTIVES = 6; // ugh this sucks but is better than iterating through a list or hashtable of motives
 
-    protected List<Motive> motives = new();
+    protected HungerMotive hunger = new();
+    protected ComfortMotive comfort = new();
+    protected EnergyMotive energy = new();
+    protected BladderMotive bladder = new();
+    protected FunMotive fun = new();
+    protected HygieneMotive hygiene = new();
+
+    class MotiveWeightSet
+    {
+        float weightHunger;  
+        float weightComfort;  
+        float weightEnergy;  
+        float weightBladder;  
+        float weightFun;  
+        float weightHygiene;
+    };
 
     // TODO: Create an INI file
     
-    private Vector3 discoveryRadius;
+    private float discoveryRadius;
 
-    public void Start()
+    private MotiveWeightSet currentMotive; 
+
+    private MotiveAdvertiser currentTarget; 
+
+    public AnimationCurve hungerUrgency;
+    public AnimationCurve comfortUrgency;
+    public AnimationCurve energyUrgency;
+    public AnimationCurve bladderUrgency;
+    public AnimationCurve funUrgency;
+    public AnimationCurve hygieneUrgency;
+
+    internal override void Start()
     {
         // is this a bad way of doing it 
-        motives.Add(new HungerMotive());
-        motives.Add(new ComfortMotive());
-        motives.Add(new EnergyMotive());
-        motives.Add(new BladderMotive());
-        motives.Add(new FunMotive());
-        motives.Add(new HygieneMotive());
-
-        discoveryRadius = new Vector3(100, 100, 100);
+        discoveryRadius = 100;
     }
 
-    public void AddMotive(Motive motive)
-    {
-        if (motive == null)
-        {
-            Debug.LogError("UtilityAgent::AddMotive - Motive is NULL!");
-            return;         
-        }
-
-        motives.Add(motive);
-    }
 
     public List<MotiveAdvertiser> GetMotiveAdvertisersWithinRange()
     {
@@ -59,9 +70,23 @@ class UtilityAgent : Agent
         return advertisers;
     }
 
-    public void FixedUpdate()
+    private MotiveAdvertiser GetRandomAdvertiser(List<MotiveAdvertiser> advertisers)
+    {
+        if (advertisers.Count == 0)
+        {
+            Debug.LogWarning("UtilityAgent::GetRandomAdvertiser failed because there are no advertisers");
+            return null;
+        }
+
+        // just do something random
+        int random = Random.Range(0, advertisers.Count);
+        return advertisers[random];
+    }
+
+    private MotiveAdvertiser GetNextAction()
     {
         List<MotiveAdvertiser> advertisers = GetMotiveAdvertisersWithinRange();
+        MotiveType selectedAdvertiserType;
 
         // the algorithm for determining what we will do:
         // * figure out our motives
@@ -69,10 +94,109 @@ class UtilityAgent : Agent
         // * use that to determine a random chance of what object we interact with
         // profit ????
 
-        foreach (MotiveAdvertiser advertiser in advertisers)
+        // normalise to be from 0-200
+
+        // apply a curve to teh weight. The lower the weight is the more urgent the need.
+        
+        // get a value between 0 and 2
+        float hungerWeight = hungerUrgency.Evaluate(((float)hunger.GetValue() ) / 100.0f) + 1;
+        float bladderWeight = bladderUrgency.Evaluate(((float)bladder.GetValue()) / 100.0f) + 1;
+        float comfortWeight = comfortUrgency.Evaluate(((float)comfort.GetValue()) / 100.0f) + 1;
+        float energyWeight = energyUrgency.Evaluate(((float)energy.GetValue()) / 100.0f) + 1;
+        float funWeight = funUrgency.Evaluate(((float)fun.GetValue()) / 100.0f) + 1;
+        float hygieneWeight = hygieneUrgency.Evaluate(((float)hygiene.GetValue()) / 100.0f) + 1;
+
+        // normalise
+        hungerWeight /= 2;
+        bladderWeight /= 2;
+        comfortWeight /= 2;
+        energyWeight /= 2;
+        funWeight /= 2;
+        hygieneWeight /= 2;
+
+        float hungerRand = Random.Range(0, 1);
+        
+        if (hungerRand < hungerWeight)
         {
-            
+            selectedAdvertiserType = MotiveType.Hunger;
+            goto DetermineAdvertisers;
         }
 
+        float bladderRand = Random.Range(0, 1);
+        
+        if (bladderRand < bladderWeight)
+        {
+            selectedAdvertiserType = MotiveType.Bladder;
+            goto DetermineAdvertisers;
+        }
+
+        float comfortRand = Random.Range(0, 1);
+        
+        if (comfortRand < comfortWeight)
+        {
+            selectedAdvertiserType = MotiveType.Comfort;
+            goto DetermineAdvertisers;
+        }
+
+        float energyRand = Random.Range(0, 1);
+        
+        if (energyRand < energyWeight)
+        {
+            selectedAdvertiserType = MotiveType.Energy;
+            goto DetermineAdvertisers;
+        }
+
+        float funRand = Random.Range(0, 1);
+        
+        if (funRand < funWeight)
+        {
+            selectedAdvertiserType = MotiveType.Fun;
+            goto DetermineAdvertisers;
+        }
+
+        float hygieneRand = Random.Range(0, 1);
+        
+        if (hygieneRand < hygieneWeight)
+        {
+            selectedAdvertiserType = MotiveType.Hygiene;
+            goto DetermineAdvertisers;
+        }
+
+        selectedAdvertiserType = MotiveType.Random;
+
+    DetermineAdvertisers:
+        if (selectedAdvertiserType == MotiveType.Random)
+        {
+            // just do something random
+            return GetRandomAdvertiser();
+        }
+        else
+        {
+            // todo : weight this
+            int maxAmount = 0;
+            MotiveAdvertiser candidate = null; 
+            
+            // scan all of our advertisers that offer the motive type we want to see if there is enough
+            foreach (MotiveAdvertiser advertiser in advertisers)
+            {
+                if (advertiser.type == selectedAdvertiserType
+                && advertiser.amount > maxAmount)
+                {
+                    candidate = advertiser;
+                    maxAmount = advertiser.amount; 
+                }
+            }
+
+            if (advertiser == null)
+                return GetRandomAdvertiser();
+
+            return advertiser;
+        }
+    }
+
+    internal override void FixedUpdate()
+    {
+        if (currentTarget == null)
+            currentTarget = GetNextAction();
     }
 };

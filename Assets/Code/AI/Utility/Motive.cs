@@ -2,6 +2,8 @@
 /// <summary>
 /// motive type used to allow configuration in editor
 /// </summary>
+/// 
+
 enum MotiveType
 {
     Fun,
@@ -11,6 +13,8 @@ enum MotiveType
     Bladder,
     //don't need a social
     Comfort, //comfort may not be needed
+
+    Random, // used when nothing is really needed
 }; 
 
 /// <summary>
@@ -31,7 +35,7 @@ class Motive
         if (newValue < -100)
             newValue = -100;
 
-        else if (newValue)
+        else if (newValue > 100)
             newValue = 100;
 
         value = newValue; 
