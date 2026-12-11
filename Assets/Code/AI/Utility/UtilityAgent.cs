@@ -43,7 +43,7 @@ class UtilityAgent : Agent
     public List<MotiveAdvertiser> GetMotiveAdvertisersWithinRange()
     {
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, discoveryRadius);
-        List<MotiveAdvertisers> advertisers = new(); 
+        List<MotiveAdvertiser> advertisers = new(); 
 
         foreach (Collider collider in hitColliders)
         {
