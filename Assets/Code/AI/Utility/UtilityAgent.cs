@@ -4,7 +4,6 @@
 //
 
 using System.Collections.Generic;
-using System.Diagnostics;
 using UnityEngine;
 
 class UtilityAgent : Agent
@@ -168,7 +167,7 @@ class UtilityAgent : Agent
         if (selectedAdvertiserType == MotiveType.Random)
         {
             // just do something random
-            return GetRandomAdvertiser();
+            return GetRandomAdvertiser(advertisers);
         }
         else
         {
@@ -187,10 +186,10 @@ class UtilityAgent : Agent
                 }
             }
 
-            if (advertiser == null)
-                return GetRandomAdvertiser();
+            if (candidate == null)
+                return GetRandomAdvertiser(advertisers);
 
-            return advertiser;
+            return candidate;
         }
     }
 

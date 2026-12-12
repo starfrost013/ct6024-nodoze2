@@ -136,8 +136,6 @@ class GoalPlanner
         else
             leaves = leavesList;
 
-        bool success = false;
-
         foreach (Action action in usableActions)
         {
             if (StatesMatch(action.preRequisites, root.worldState))
@@ -148,15 +146,11 @@ class GoalPlanner
                 if (StatesMatch(goal.goals, currentState))
                 {
                     leaves.Add(node);
-                    success = true; 
                 }
                 else // give up on this action and build another set of actions
                 {
                     List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);
                     List<GoalPlanNode> plan = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
-
-                    if (plan.Count > 0)
-                        success = true;
                 }
             }
         }
