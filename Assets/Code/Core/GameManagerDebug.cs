@@ -24,9 +24,9 @@ public static class GameManagerDebug
         // HACK
         if (inputBox.items.Count == 0)
         {
-            foreach (var reference in ProgressionCoordinator.levels)
+            foreach (var reference in ProgressionManager.levels)
             {
-                if (reference.scene != ProgressionCoordinator.NO_MORE_LEVELS)
+                if (reference.scene != ProgressionManager.NO_MORE_LEVELS)
                     inputBox.items.Add(reference.scene);
             }
         }
@@ -88,6 +88,6 @@ public static class GameManagerDebug
             return;
 
         if (GameManager.GetGameState() == GameManager.GameModeEnum.RaceMode)
-            ProgressionCoordinator.SetLevel(e.selectedItem);
+            ProgressionManager.SetLevel(e.selectedItem);
     }
 }

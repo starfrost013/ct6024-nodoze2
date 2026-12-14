@@ -7,7 +7,7 @@ internal class GameModeInit : GameMode
     {
         Debug.Log("Initialising game");
 
-        ProgressionCoordinator.Init();
+        ProgressionManager.Init();
         AudioManager.Init();
         CarManager.Init();
         UpgradeManager.Init();

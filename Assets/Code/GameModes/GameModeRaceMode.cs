@@ -25,14 +25,14 @@ internal class GameModeRaceMode : GameMode
 
     private bool LoadEventData()
     {
-        if (string.IsNullOrWhiteSpace(ProgressionCoordinator.currentLevel.scene)) // ok becuase this only runs once per level load, otherwise use equality
+        if (string.IsNullOrWhiteSpace(ProgressionManager.currentLevel.scene)) // ok becuase this only runs once per level load, otherwise use equality
         {
             Debug.LogError("**** Progression data is INVALID **** - NumLevels not high enough...");
             return false; 
         }
 
-        Debug.Log("Loading event data for level " + ProgressionCoordinator.currentLevel.scene);
-        string levelConfigDataPath = RACE_CONFIG_PATH + ProgressionCoordinator.currentLevel.scene;
+        Debug.Log("Loading event data for level " + ProgressionManager.currentLevel.scene);
+        string levelConfigDataPath = RACE_CONFIG_PATH + ProgressionManager.currentLevel.scene;
 
         // load the race information
         raceConfigDataText = AssetManager.LoadAsset<TextAsset>(levelConfigDataPath);
@@ -41,7 +41,7 @@ internal class GameModeRaceMode : GameMode
         // TODO: Move this to its own thing
 
         if (!Enum.TryParse(ConfigParser.GetValue("EventType"), out RaceEventType eventType))
-            Debug.LogWarning("No event type specified for level " + ProgressionCoordinator.currentLevel.scene + " ,assuming regular race");
+            Debug.LogWarning("No event type specified for level " + ProgressionManager.currentLevel.scene + " ,assuming regular race");
 
         switch (eventType)
         {
@@ -55,14 +55,14 @@ internal class GameModeRaceMode : GameMode
 
         if (race == null)
         {
-            Debug.LogError("INVALID Event type specified for level " + ProgressionCoordinator.currentLevel.scene + " : VERY BAD!!!!");
+            Debug.LogError("INVALID Event type specified for level " + ProgressionManager.currentLevel.scene + " : VERY BAD!!!!");
             return false; // don't bother as it will crash
         }
 
         // just log and continue
         if (!raceConfigDataText)
         {
-            Debug.LogError("Failed to load race configuration data for level " + ProgressionCoordinator.currentLevel.scene + " (path " + levelConfigDataPath + ")");
+            Debug.LogError("Failed to load race configuration data for level " + ProgressionManager.currentLevel.scene + " (path " + levelConfigDataPath + ")");
             return false; // don't bother
         }
 
@@ -76,13 +76,13 @@ internal class GameModeRaceMode : GameMode
 
         // still at least try to load
         if (!success)
-            Debug.LogError("Event data for " + ProgressionCoordinator.currentLevel.scene + " must at least have a time limit, completion reward, kill floor Y and checkpoint time gain!");
+            Debug.LogError("Event data for " + ProgressionManager.currentLevel.scene + " must at least have a time limit, completion reward, kill floor Y and checkpoint time gain!");
 
         int.TryParse(ConfigParser.GetValue("NumTimeBonus"), out int numTimeBonuses);
 
         if (numTimeBonuses == 0)
         {
-            Debug.LogError("Please specify the number of time bonuses for " + ProgressionCoordinator.currentLevel.scene + "!");
+            Debug.LogError("Please specify the number of time bonuses for " + ProgressionManager.currentLevel.scene + "!");
             return false; 
         }
 
@@ -92,7 +92,7 @@ internal class GameModeRaceMode : GameMode
             | long.TryParse(ConfigParser.GetValue("TimeBonus" + i + "Money"), out long currentTimerMoney);
 
             if (!success)
-                Debug.LogWarning("Data for time bonus " + i + " of level " + ProgressionCoordinator.currentLevel.scene + "is malformed. Please fix...");
+                Debug.LogWarning("Data for time bonus " + i + " of level " + ProgressionManager.currentLevel.scene + "is malformed. Please fix...");
 
             race.timeBonuses.Add(new TimeBonusSet
             { 
@@ -110,7 +110,7 @@ internal class GameModeRaceMode : GameMode
         // ensure we are in the scene known as race mode
         GameManager.SetCurrentScene(GameManager.SCENE_RACE_MODE);   
 
-        ProgressionCoordinator.AdvanceNormal();
+        ProgressionManager.AdvanceNormal();
 
         LoadEventData();
     }

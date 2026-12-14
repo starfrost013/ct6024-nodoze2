@@ -11,7 +11,7 @@ using UnityEngine;
 /// obtained. "End" is used for the last level. When a level is switched to, if a level is already loaded its scene is unloadeda dditively and then
 /// the scene for the level is loaded additively. Therefore, the Game Manager is no longer located in each level.
 /// </summary>
-internal static class ProgressionCoordinator
+internal static class ProgressionManager
 {
     //
     // STRUCTS

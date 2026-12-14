@@ -7,8 +7,8 @@ internal class GameModeRaceFinished : GameMode
     internal override void OnEnter()
     {
         // todo: set up a timer
-        if (ProgressionCoordinator.NextNormalLevelIsLastLevel()
-        || ProgressionCoordinator.NextSpecialLevelIsLastLevel())
+        if (ProgressionManager.NextNormalLevelIsLastLevel()
+        || ProgressionManager.NextSpecialLevelIsLastLevel())
         {
             // exit immediately
             Debug.Log("Skipping post race (final level)");
