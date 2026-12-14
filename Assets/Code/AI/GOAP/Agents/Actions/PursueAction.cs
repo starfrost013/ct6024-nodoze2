@@ -1,4 +1,5 @@
 
+using Unity.VisualScripting;
 using UnityEngine;
 
 
@@ -9,6 +10,15 @@ using UnityEngine;
 /// </summary>
 class PursueAction : Action
 {
+    private bool started = false;
+
+    /// <summary>
+    /// move for a amx number of 9k frames
+    /// </summary>
+    private const int MAX_STEPS = 9000;
+
+    private int inProgressTimer = 0;
+
     public override bool CheckPrerequisites(Blackboard board)
     {
         // determine the player's 
@@ -45,5 +55,22 @@ class PursueAction : Action
         {
             return 10.0f; // high cost if we can't reach the player
         }   
+    }
+
+    public override ActionState Perform(Blackboard board)
+    {
+        EnemyCarAgent myAgent = board.Get<Agent>("MyAgent").Get() as EnemyCarAgent;
+        BlackboardObject<Transform> myTransform = board.Get<Transform>("PlayerTransform");
+
+        if (!started)
+        {
+            myAgent.target = myTransform.Get().position;
+            return ActionState.InProgress;
+        }
+
+        if (started && myAgent.atTarget)
+            return ActionState.Done;
+        else
+            return ActionState.InProgress;
     }
 }

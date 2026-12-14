@@ -19,8 +19,10 @@ class Boss1CoordinatorAgent : Agent
         internal int numOfPickups;
         internal int numPickupsPerPhase;
         internal Vector3 pickupRadius;
-
         internal int enemyCarWeaponCount;
+        internal float targetStopDistance;
+        internal float steeringAngleDeadzone;
+        internal float maxMoveForwardAngle;
     };
 
     enum BossPhase
@@ -61,7 +63,10 @@ class Boss1CoordinatorAgent : Agent
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusX"), out coordinator.pickupRadius.x)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusY"), out coordinator.pickupRadius.y)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.pickupRadius.z)
-        | int.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.enemyCarWeaponCount);
+        | int.TryParse(ConfigParser.GetValue("Spawn", "EnemyCarWeaponCount"), out coordinator.enemyCarWeaponCount)
+        | float.TryParse(ConfigParser.GetValue("Behaviour", "TargetStopDistance"), out coordinator.targetStopDistance)
+        | float.TryParse(ConfigParser.GetValue("Behaviour", "SteeringAngleDeadzone"), out coordinator.steeringAngleDeadzone)
+        | float.TryParse(ConfigParser.GetValue("Behaviour", "MaxMoveForwardAngle"), out coordinator.maxMoveForwardAngle);
         
         if (coordinator.enemyCarWeaponCount > 0)
         {
@@ -83,7 +88,7 @@ class Boss1CoordinatorAgent : Agent
 
             }
         }
-        
+
         if (!success)
             Debug.LogWarning("Boss1CoordinatorAgent::LoadConfig - failed to load some parameters! Maybe it doesn't matter");
         
@@ -126,6 +131,13 @@ class Boss1CoordinatorAgent : Agent
                 Debug.Log("Spawned enemy car #" + nextCarToSpawn);
 
                 nextCarToSpawn++; // insane hack
+
+                // add the weapons. use our weapon list as the master list to add all enemy weapons
+                foreach (Weapon weapon in weapons)
+                    carAgent.AddWeapon(weapon);
+
+                carAgent.targetStopDistance = coordinator.targetStopDistance;
+                carAgent.steeringAngleDeadzone = coordinator.steeringAngleDeadzone;
             }
             
         }

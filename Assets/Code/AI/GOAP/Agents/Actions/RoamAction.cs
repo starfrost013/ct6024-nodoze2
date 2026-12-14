@@ -29,6 +29,7 @@ class RoamAction : Action
 
         Vector3 randomDirection = Random.insideUnitSphere * 100f; // roam within a radius of 100 units from here
         Transform myTransform = board.Get<Transform>("MyPosition").Get();
+        EnemyCarAgent myAgent = board.Get<Agent>("MyAgent").Get() as EnemyCarAgent;
 
         if (currentPath == null)
         {
@@ -36,9 +37,15 @@ class RoamAction : Action
 
             if (currentPath.corners.Length > 1)
                 currentPathIndex = 1;
+            else
+            {
+                Debug.Log("RoamAction::Pwerform - ");
+                return ActionState.Done;
+            }
 
             finalPosition = currentPath.corners[currentPath.corners.Length - 1];
-
+            myAgent.target = currentPath.corners[0];
+            
             return ActionState.InProgress;
         }
 
@@ -48,15 +55,14 @@ class RoamAction : Action
             Vector3 direction = (targetPosition - myTransform.position).normalized;
             float distance = Vector3.Distance(myTransform.position, targetPosition);
 
-            if (distance < 0.5f)
+            if (myAgent.atTarget)
                 currentPathIndex++;
             else
             {
                 // TEMPORARY code until we figure out how to plug this into the fucking physics engine
                 
                 myTransform.position += direction * Time.deltaTime * 2f; // move at a speed of 2 units per second
-
-                board.Get<Transform>("MyPosition").Set(myTransform); // move at a speed of 2 units per second
+                myAgent.target = currentPath.corners[currentPathIndex];
             }
             return ActionState.InProgress;
         }

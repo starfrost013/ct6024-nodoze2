@@ -13,6 +13,13 @@ class EnemyCarAgent : Agent
     /// </summary>
     private CarDead car;
     private List<CarAgentMoveAction> actions = new();
+    internal Vector3 target = Vector3.negativeInfinity; // negative inifnity
+
+    internal float targetStopDistance = 1.0f; // temp
+    internal float steeringAngleDeadzone = 1.0f; // temp
+    internal float maxMoveForwardAngle = 80.0f;
+
+    internal bool atTarget = false;
 
     [Flags]
     public enum CarAgentMoveType
@@ -54,9 +61,57 @@ class EnemyCarAgent : Agent
         actions.Add(action);
     }
 
+    internal bool AnyMovementsLeft()
+    {
+        return actions.Count == 0;
+    }
+
+    /// <summary>
+    /// for when eg roamaction wants us to move somewhere
+    /// </summary>
+    internal void ApplyMovementsToTarget()
+    {
+        // ignore height difference
+
+        Vector3 noVertMyPos = new(transform.position.x, 0, transform.position.z);
+        Vector3 noVertTargetPos = new(target.x, 0, target.z);
+
+        float distance = (noVertTargetPos - noVertMyPos).magnitude;
+        Vector3 direction = (noVertTargetPos - noVertMyPos).normalized;
+    
+        atTarget = (distance <= targetStopDistance);
+        CarAgentMoveType moveFlags = CarAgentMoveType.None;
+
+        if (atTarget)
+            return; // do nothing    
+        else
+        {
+            atTarget = false;
+
+            Vector3 noVertForward = new(transform.forward.x, 0, transform.forward.z);
+
+            float angle = Vector3.SignedAngle(noVertForward, direction, Vector3.up);
+
+            // TODO : detect when near wall...
+            if (Mathf.Abs(angle) > maxMoveForwardAngle)
+                moveFlags |= CarAgentMoveType.Forward;
+
+            if (angle < steeringAngleDeadzone)
+                moveFlags |= CarAgentMoveType.SteerLeft;
+            else if (angle > steeringAngleDeadzone)
+                moveFlags |= CarAgentMoveType.SteerRight;
+
+            CarAgentMoveAction action = new(moveFlags, 1);
+
+            actions.Add(action);
+        } 
+    }
+
     internal override void FixedUpdate()
     {
         base.FixedUpdate();
+
+        ApplyMovementsToTarget();
 
         List<CarAgentMoveAction> actionsToRemove = new();
 

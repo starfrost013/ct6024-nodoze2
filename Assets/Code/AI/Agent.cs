@@ -199,6 +199,13 @@ class Agent : MonoBehaviour
 
     public void AddWeapon(Weapon weapon)
     {
+        if (weapon == null)
+        {
+            Debug.LogWarning("Agent::AddWeapon - weapon is null");
+            return;    
+        }
+
+        Debug.Log("Equipped agent " + name + "with weapon " + weapon.name);
         weapons.Add(weapon);
     }
     
