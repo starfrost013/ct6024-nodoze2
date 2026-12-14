@@ -62,6 +62,11 @@ class PursueAction : Action
         EnemyCarAgent myAgent = board.Get<Agent>("MyAgent").Get() as EnemyCarAgent;
         BlackboardObject<Transform> myTransform = board.Get<Transform>("PlayerTransform");
 
+        if (inProgressTimer >= MAX_STEPS)
+            inProgressTimer = 0;
+
+        inProgressTimer++;
+
         if (!started)
         {
             myAgent.target = myTransform.Get().position;
@@ -69,7 +74,7 @@ class PursueAction : Action
         }
 
         if (started && myAgent.atTarget)
-            return ActionState.Done;
+            return ActionState.Done; // shouldn't ened to reset everything as this action is done
         else
             return ActionState.InProgress;
     }
