@@ -19,10 +19,6 @@ class Boss1CoordinatorAgent : Agent
         internal int numOfPickups;
         internal int numPickupsPerPhase;
         internal Vector3 pickupRadius;
-        /// <summary>
-        /// (maxNumOfCars / carSpawnTIme)
-        /// </summary>
-        private Timer carSpawnTimer; 
 
     };
 

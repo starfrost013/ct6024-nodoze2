@@ -7,10 +7,7 @@ using UnityEngine;
 
 enum AIEventType
 {
-    AIEventLast = 0,
-};
-
-class AIEvent
-{
-    AIEventType type;     
+    AIEventEnter,
+    AIEventLeave,
+    AIEventLast,
 };

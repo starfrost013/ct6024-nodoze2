@@ -5,7 +5,19 @@
 //
 // AttackAction.cs: The attack action
 
+using UnityEngine;
+
 class AttackAction : Action
 {
-    
+    private int MINIMUM_ATTACK_DISTANCE = 100;
+
+    public override bool CheckPrerequisites(Blackboard board)
+    { 
+        if (Pathfinding.GetDistance(board.Get<Transform>("PlayerTransform").Get().position, board.Get<Transform>("MyTransform").Get().position) <= MINIMUM_ATTACK_DISTANCE)
+        {
+            return true;
+        }  
+
+        return false; 
+    }
 }

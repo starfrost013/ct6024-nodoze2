@@ -27,6 +27,11 @@ static class Pathfinding
         return true; 
     }
 
+    public static float GetDistance(Vector3 start, Vector3 target)
+    {
+        return (target - start).magnitude;
+    }
+
     public static NavMeshPath CalculatePath(Vector3 start, Vector3 target, int areaMask = NavMesh.AllAreas)
     {
         NavMeshPath path = new();

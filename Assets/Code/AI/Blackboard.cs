@@ -68,6 +68,8 @@ class Blackboard
             return; 
         }
 
+        Debug.Log("Added blackboard object with name " + blackboardObject.name);
+
         entries.Add(blackboardObject.name, blackboardObject);
     }
 
@@ -82,6 +84,18 @@ class Blackboard
         if (!entries.Remove(blackboardObject.name)) // no need to return anything
             Debug.Log("Failed to remove blackboard object with name " + blackboardObject.name + " because it was never added in the first place!");
     }
+
+    public BlackboardObject<T2> Get<T2>(string name)
+    {
+        foreach (var keyValues in entries)
+        {
+            if (keyValues.Key == name)
+                return (BlackboardObject<T2>)(object)keyValues.Value; // guarnateed to succeed because we only add blackboard objects to the dictionary 
+        }
+
+        return null;
+    }
+
 
     /// <summary>
     /// Extracts the subset of the blackboard that makes up boolean truth values about the world state in order to allow a single source of truth without duplicating state OR acting on the actual world stat eduring the GOAP planning process

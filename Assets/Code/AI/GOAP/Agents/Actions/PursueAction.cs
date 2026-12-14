@@ -1,4 +1,7 @@
 
+using UnityEngine;
+
+
 /// <summary>
 /// Pursue action type.
 /// 
@@ -6,5 +9,17 @@
 /// </summary>
 class PursueAction : Action
 {
-    
+    public override bool CheckPrerequisites(Blackboard board)
+    {
+        // determine the player's 
+        BlackboardObject<Transform> playerTransform = board.Get<Transform>("PlayerTransform");
+        BlackboardObject<Transform> myTransform = board.Get<Transform>("MyTransform");
+
+        if (Pathfinding.CanWeReachSomewhere(playerTransform.Get().position, myTransform.Get().position))
+        {
+            return true;
+        }
+
+        return false; 
+    }
 }

@@ -6,5 +6,9 @@
 /// </summary>
 class HealAction : Action
 {
-    
+    public override bool CheckPrerequisites(Blackboard board)
+    {
+        BlackboardObject<int> health = board.Get<int>("MyHealth");
+        return health.Get() < 25;
+    }
 }

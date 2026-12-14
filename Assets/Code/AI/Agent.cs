@@ -19,6 +19,11 @@ class Agent : MonoBehaviour
 
     protected GoalPlanner planner;
 
+    /// <summary>
+    /// this agent's health
+    /// </summary>
+    private int health; 
+
 
     internal virtual void Start()
     {
@@ -120,14 +125,33 @@ class Agent : MonoBehaviour
             }
         });
 
-        BlackboardObject<Vector3> playerPosition = new BlackboardObject<Vector3>("PlayerPosition", () =>
+        BlackboardObject<Transform> playerTransform = new BlackboardObject<Transform>("PlayerTransform", () =>
         {
-            return GameManager.player.carInWorld.transform.position;
-
+            return GameManager.player.carInWorld.transform;
         },
-        delegate (Vector3 value)
+        delegate (Transform value)
         {
-            GameManager.player.carInWorld.transform.position = value;
+            GameManager.player.carInWorld.transform.position = value.position;
+            GameManager.player.carInWorld.transform.rotation = value.rotation;
+        });
+
+        BlackboardObject<Transform> myTransform = new BlackboardObject<Transform>("MyTransform", () =>
+        {
+            return transform;
+        },
+        delegate (Transform value)
+        {
+            transform.position = value.position;
+            transform.rotation = value.rotation;
+        });
+
+        BlackboardObject<int> myHealth = new BlackboardObject<int>("MyHealth", () =>
+        {
+            return health; 
+        },
+        delegate (int value)
+        {
+            health = value;
         });
 
         blackboard.Add(playerIsDead);
@@ -138,7 +162,9 @@ class Agent : MonoBehaviour
         blackboard.Add(playerWeapon0Ammo);
         blackboard.Add(playerWeapon1Ammo);
         blackboard.Add(playerWeapon2Ammo);
-        blackboard.Add(playerPosition);
+        blackboard.Add(playerTransform);
+        blackboard.Add(myTransform);
+        blackboard.Add(myHealth);
     }
 
     internal virtual void OnEvent(AIEventType evt)
