@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Game Progression Coordinator
+/// Game Progression Manager
 /// 
 /// Handles level transitions when you are in GameState::RaceMode
 /// Might be required to move this into gamemanager or as a part of gamestateracemode
@@ -72,7 +72,7 @@ internal static class ProgressionManager
                 return;
             }
 
-            Debug.Log("ProgressionCoordinator::CurrentLevel::set: Level is now " + _currentLevel.scene);
+            Debug.Log("ProgressionManager::CurrentLevel::set: Level is now " + _currentLevel.scene);
             GameManager.AddSceneAdditive(_currentLevel.scene);
         }
     }
@@ -90,7 +90,7 @@ internal static class ProgressionManager
         ConfigParser.Parse(progressionInfo.text); // go
 
         if (!progressionInfo)
-            Debug.LogError("ProgressionCoordinator::Init failed to load the progression info from " + PROGRESSION_INFO_PATH);
+            Debug.LogError("ProgressionManager::Init failed to load the progression info from " + PROGRESSION_INFO_PATH);
 
         bool result = int.TryParse(ConfigParser.GetValue("NumLevels"), out int numLevels);
 
@@ -137,7 +137,7 @@ internal static class ProgressionManager
 
         currentLevel = null;
 
-        Debug.Log("Progression coordinator initialised");
+        Debug.Log("Progression manager initialised");
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ internal static class ProgressionManager
 
         if (reference == null)
         {
-            Debug.LogError("ProgressionCoordinator::SetLevel - failed, level " + scene + "does not exist!");
+            Debug.LogError("ProgressionManager::SetLevel - failed, level " + scene + "does not exist!");
             return; 
         }
 
@@ -187,7 +187,7 @@ internal static class ProgressionManager
         {
             if (string.IsNullOrWhiteSpace(currentLevel.sceneOnNormalCompletion))
             {
-                Debug.LogError("ProgressionCoordinator failed to progress to the next \"NORMAL\" type level due to the lack of a OnNormalCompletion for the current level, " + currentLevel.scene);
+                Debug.LogError("ProgressionManager failed to progress to the next \"NORMAL\" type level due to the lack of a OnNormalCompletion for the current level, " + currentLevel.scene);
                 return;
             }
 
@@ -206,7 +206,7 @@ internal static class ProgressionManager
         {
             if (string.IsNullOrWhiteSpace(currentLevel.sceneOnSpecialCompletion))
             {
-                Debug.LogError("ProgressionCoordinator failed to progress to the next \"SPECIAL\" type level due to the lack of a OnSpecialCompletion for the current level, " + currentLevel.scene);
+                Debug.LogError("ProgressionManager failed to progress to the next \"SPECIAL\" type level due to the lack of a OnSpecialCompletion for the current level, " + currentLevel.scene);
                 return;
             }
 
