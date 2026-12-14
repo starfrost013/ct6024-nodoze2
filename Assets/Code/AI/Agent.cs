@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 class Agent : MonoBehaviour
 {
-    private List<Sensor> sensors = new(); 
+    protected List<Sensor> sensors = new(); 
 
     protected Blackboard blackboard = new();
 
@@ -22,8 +22,12 @@ class Agent : MonoBehaviour
     /// <summary>
     /// this agent's health
     /// </summary>
-    private int health; 
+    protected int health;
 
+    /// <summary>
+    /// heal amount 
+    /// </summary>
+    protected int healAmount;
 
     internal virtual void Start()
     {
@@ -154,6 +158,15 @@ class Agent : MonoBehaviour
             health = value;
         });
 
+        BlackboardObject<int> myHealAmount = new BlackboardObject<int>("MyHealAmount", () =>
+        {
+            return healAmount;
+        },
+        delegate (int value)
+        {
+            healAmount = value;
+        });
+
         blackboard.Add(playerIsDead);
         blackboard.Add(playerHealth);
         blackboard.Add(playerWeapon0Name);
@@ -165,6 +178,7 @@ class Agent : MonoBehaviour
         blackboard.Add(playerTransform);
         blackboard.Add(myTransform);
         blackboard.Add(myHealth);
+        blackboard.Add(myHealAmount);
     }
 
     internal virtual void OnEvent(AIEventType evt)

@@ -56,6 +56,7 @@ class Boss1CoordinatorAgent : Agent
         | int.TryParse(ConfigParser.GetValue("Spawn", "CarSpawnTime"), out coordinator.carSpawnTime)
         | int.TryParse(ConfigParser.GetValue("Spawn", "NumOfPickups"), out coordinator.numOfPickups)
         | int.TryParse(ConfigParser.GetValue("Spawn", "NumPickupsPerPhase"), out coordinator.numPickupsPerPhase)
+        | int.TryParse(ConfigParser.GetValue("Spawn", "HealAmount"), out healAmount)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusX"), out coordinator.pickupRadius.x)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusY"), out coordinator.pickupRadius.y)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.pickupRadius.z);

@@ -22,4 +22,28 @@ class PursueAction : Action
 
         return false; 
     }
+
+    public override float GetCost(Blackboard board)
+    {
+        BlackboardObject<int> myHealth = board.Get<int>("MyHealth");
+        int health = myHealth.Get();
+
+        if (health < 25)
+            return (1.0f * (25 - health)); // rapidly scale below a health of 25, so that we can run away and heal   
+
+        if (CheckPrerequisites(board))
+        {
+            // determine the distance of the player
+            BlackboardObject<Transform> playerTransform = board.Get<Transform>("PlayerTransform");
+            BlackboardObject<Transform> myTransform = board.Get<Transform>("MyTransform");
+
+            float distance = Pathfinding.GetDistance(playerTransform.Get().position, myTransform.Get().position);
+
+            return 1.0f + (distance / 100.0f); // scale the cost based on distance, in order to prioritize closer targets
+        }
+        else
+        {
+            return 10.0f; // high cost if we can't reach the player
+        }   
+    }
 }

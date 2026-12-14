@@ -4,37 +4,29 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// The result of action::perform
+/// </summary>
 enum ActionState
 {
     /// <summary>
-    /// the pre-requisites fot this goal were not fulfilled
+    /// this action failed
     /// </summary>
-    NoPrerequisite = 0,
+    Failed = 0,
 
     /// <summary>
-    /// The 
+    /// call me again next frame
     /// </summary>
-    Prerequisite = 1,
+    InProgress = 1,
 
     /// <summary>
-    /// this action is being performed
+    /// woo! we're one!
     /// </summary>
-    Active = 2, 
-
-    /// <summary>
-    /// this action was completed an failed
-    /// </summary>
-    CompletedFail = 3,
-
-    /// <summary>
-    /// this action was completed successfully
-    /// </summary>
-    CompletedSuccessful = 4,
+    Done = 2,
 }
 
 class Action
 {
-    protected ActionState state; 
     virtual protected int Priority => 1;    
 
     internal Dictionary<string, bool> preRequisites = new(); 
@@ -50,15 +42,11 @@ class Action
         return false;
     }
 
-    virtual public bool Perform(Blackboard board)
+    virtual public ActionState Perform(Blackboard board)
     {
         Debug.LogError("AI Planning: Uh oh: OVERRIDE ACTION::PERFORM!");
-        return false;
+        return ActionState.Failed;
     }
-
-    public ActionState GetGoalState() { return state; }
-
-    public void SetState(ActionState state) { this.state = state; }
 
     virtual public float GetCost(Blackboard board)
     {
