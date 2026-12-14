@@ -10,6 +10,11 @@ class Agent : MonoBehaviour
 {
     protected List<Sensor> sensors = new(); 
 
+    /// <summary>
+    /// attacks that this agent can use
+    /// </summary>
+    protected List<Weapon> weapons = new();
+
     protected Blackboard blackboard = new();
 
     /// <summary>
@@ -34,10 +39,10 @@ class Agent : MonoBehaviour
         AIManager.Add(this);
 
         //add some common blackboard items
-        BlackboardObject<bool> playerIsDead = new BlackboardObject<bool>("PlayerIsDead", (() => GameManager.player.carInWorld.health == 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
-        BlackboardObject<float> playerHealth = new BlackboardObject<float>("PlayerHealth", (() => GameManager.player.carInWorld.health), (delegate (float value) { GameManager.player.carInWorld.health = value; }));
+        BlackboardObject<bool> playerIsDead = new("PlayerIsDead", (() => GameManager.player.carInWorld.health == 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
+        BlackboardObject<float> playerHealth = new("PlayerHealth", (() => GameManager.player.carInWorld.health), (delegate (float value) { GameManager.player.carInWorld.health = value; }));
 
-        BlackboardObject<string> playerWeapon0Name = new BlackboardObject<string>("PlayerWeapon0Name", () => {
+        BlackboardObject<string> playerWeapon0Name = new("PlayerWeapon0Name", () => {
             Item item = GameManager.player.stats.inventory.GetItemByIndex(0);
             return (item == null) ? null : item.itemName;
         },
@@ -48,7 +53,7 @@ class Agent : MonoBehaviour
                 item.itemName = value;
         });
 
-        BlackboardObject<string> playerWeapon1Name = new BlackboardObject<string>("PlayerWeapon1Name", () => {
+        BlackboardObject<string> playerWeapon1Name = new("PlayerWeapon1Name", () => {
             Item item = GameManager.player.stats.inventory.GetItemByIndex(1);
             return (item == null) ? null : item.itemName;
         },
@@ -58,7 +63,7 @@ class Agent : MonoBehaviour
             if (item != null) item.itemName = value;
         });
 
-        BlackboardObject<string> playerWeapon2Name = new BlackboardObject<string>("PlayerWeapon2Name", () => {
+        BlackboardObject<string> playerWeapon2Name = new("PlayerWeapon2Name", () => {
             Item item = GameManager.player.stats.inventory.GetItemByIndex(2);
             return (item == null) ? null : item.itemName;
         },
@@ -68,7 +73,7 @@ class Agent : MonoBehaviour
             if (item != null) item.itemName = value;
         });
 
-        BlackboardObject<int> playerWeapon0Ammo = new BlackboardObject<int>("PlayerWeapon0Ammo", () => {
+        BlackboardObject<int> playerWeapon0Ammo = new("PlayerWeapon0Ammo", () => {
             Item item = GameManager.player.stats.inventory.GetItemByIndex(0);
 
             if (item != null && item is Weapon) {
@@ -87,7 +92,7 @@ class Agent : MonoBehaviour
             }
         });
 
-        BlackboardObject<int> playerWeapon1Ammo = new BlackboardObject<int>("PlayerWeapon1Ammo", () => {
+        BlackboardObject<int> playerWeapon1Ammo = new("PlayerWeapon1Ammo", () => {
             Item item = GameManager.player.stats.inventory.GetItemByIndex(1);
 
             if (item != null && item is Weapon)
@@ -108,7 +113,7 @@ class Agent : MonoBehaviour
             }
         });
 
-        BlackboardObject<int> playerWeapon2Ammo = new BlackboardObject<int>("PlayerWeapon2Ammo", () => {
+        BlackboardObject<int> playerWeapon2Ammo = new("PlayerWeapon2Ammo", () => {
             Item item = GameManager.player.stats.inventory.GetItemByIndex(2);
 
             if (item != null && item is Weapon)
@@ -129,7 +134,7 @@ class Agent : MonoBehaviour
             }
         });
 
-        BlackboardObject<Transform> playerTransform = new BlackboardObject<Transform>("PlayerTransform", () =>
+        BlackboardObject<Transform> playerTransform = new("PlayerTransform", () =>
         {
             return GameManager.player.carInWorld.transform;
         },
@@ -139,7 +144,7 @@ class Agent : MonoBehaviour
             GameManager.player.carInWorld.transform.rotation = value.rotation;
         });
 
-        BlackboardObject<Transform> myTransform = new BlackboardObject<Transform>("MyTransform", () =>
+        BlackboardObject<Transform> myTransform = new("MyTransform", () =>
         {
             return transform;
         },
@@ -149,7 +154,7 @@ class Agent : MonoBehaviour
             transform.rotation = value.rotation;
         });
 
-        BlackboardObject<int> myHealth = new BlackboardObject<int>("MyHealth", () =>
+        BlackboardObject<int> myHealth = new("MyHealth", () =>
         {
             return health; 
         },
@@ -158,13 +163,23 @@ class Agent : MonoBehaviour
             health = value;
         });
 
-        BlackboardObject<int> myHealAmount = new BlackboardObject<int>("MyHealAmount", () =>
+        BlackboardObject<int> myHealAmount = new("MyHealAmount", () =>
         {
             return healAmount;
         },
         delegate (int value)
         {
             healAmount = value;
+        });
+
+        // i give up
+        BlackboardObject<Agent> me = new("MyAgent", () =>
+        {
+            return this;
+        },
+        delegate (Agent value)
+        {
+            Debug.LogWarning("Nothing will happen here (MyAgent::Set)");
         });
 
         blackboard.Add(playerIsDead);
@@ -179,8 +194,14 @@ class Agent : MonoBehaviour
         blackboard.Add(myTransform);
         blackboard.Add(myHealth);
         blackboard.Add(myHealAmount);
+        blackboard.Add(me);
     }
 
+    public void AddWeapon(Weapon weapon)
+    {
+        weapons.Add(weapon);
+    }
+    
     internal virtual void OnEvent(AIEventType evt)
     {
 

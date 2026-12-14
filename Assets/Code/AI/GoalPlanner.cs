@@ -53,11 +53,6 @@ class GoalPlanner
     /// <param name="blackboard">The blackboard ot plan from</param>
     internal Queue<Action> Plan(Blackboard blackboard, List<Action> availableActions, Goal goal)
     {
-        foreach (Action action in availableActions)
-        {
-            action.SetState(ActionState.NoPrerequisite); // reset
-        }
-
         // In the future it could be a hash se tor something. BUt we'll optimise later...
         List<Action> usableActions = new();
 
@@ -150,7 +145,7 @@ class GoalPlanner
                 else // give up on this action and build another set of actions
                 {
                     List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);
-                    List<GoalPlanNode> plan = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
+                    leaves = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
                 }
             }
         }

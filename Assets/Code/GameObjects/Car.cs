@@ -299,6 +299,11 @@ internal class Car : BasePhysicsObject
     {
         bool jumpInput = Keyboard.current.spaceKey.isPressed;
 
+        ApplyInputJump(jumpInput);
+    }
+
+    internal void ApplyInputJump(bool jumpInput)
+    {
         if (jumpInput && physics.jumpTimer != 0) // don't allow repeating jumps
             return;
 
@@ -322,7 +327,6 @@ internal class Car : BasePhysicsObject
         if (physics.jumpTimer >= 2)
             physics.jumpTimer = 0;
     }
-
 
     private void RunInputMove()
     {

@@ -20,6 +20,7 @@ class Boss1CoordinatorAgent : Agent
         internal int numPickupsPerPhase;
         internal Vector3 pickupRadius;
 
+        internal int enemyCarWeaponCount;
     };
 
     enum BossPhase
@@ -59,12 +60,34 @@ class Boss1CoordinatorAgent : Agent
         | int.TryParse(ConfigParser.GetValue("Spawn", "HealAmount"), out healAmount)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusX"), out coordinator.pickupRadius.x)
         | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusY"), out coordinator.pickupRadius.y)
-        | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.pickupRadius.z);
+        | float.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.pickupRadius.z)
+        | int.TryParse(ConfigParser.GetValue("Spawn", "PickupRadiusZ"), out coordinator.enemyCarWeaponCount);
+        
+        if (coordinator.enemyCarWeaponCount > 0)
+        {
+            for (int i = 0; i < coordinator.enemyCarWeaponCount; i++)
+            {
+                string enemyWeaponNext = ConfigParser.GetValue("Weapon", "EnemyCarWeapon " + i);
 
+                if (string.IsNullOrWhiteSpace(enemyWeaponNext))
+                    Debug.LogError("Boss1CoordinatorAgent::LoadConfig - Weapon# " + enemyWeaponNext + " isn't defined...");
+                else
+                {
+                    Weapon weapon = WeaponManager.GetWeaponByName(enemyWeaponNext);
+
+                    if (weapon == null)
+                        Debug.LogError("Boss1CoordinatorAgent::LoadConfig - Weapon# " + enemyWeaponNext + " (" + enemyWeaponNext + ")" + " does not exist...");
+                    else
+                        weapons.Add(weapon);
+                }
+
+            }
+        }
+        
         if (!success)
             Debug.LogWarning("Boss1CoordinatorAgent::LoadConfig - failed to load some parameters! Maybe it doesn't matter");
         
-        Debug.Log("Spawning pickups");
+        Debug.Log("Spawning pickups...");
 
         for (int i = 0; i < coordinator.numOfPickups; i++)
         {
