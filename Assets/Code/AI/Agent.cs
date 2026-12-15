@@ -26,7 +26,7 @@ class Agent : MonoBehaviour
     /// </summary>
     protected bool active;
 
-    protected GoalPlanner planner;
+    protected GoalPlanner planner = new();
 
     /// <summary>
     /// this agent's health
