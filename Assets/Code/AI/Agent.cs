@@ -211,6 +211,8 @@ class Agent : MonoBehaviour
         blackboard.Add(myHealth);
         blackboard.Add(myHealAmount);
         blackboard.Add(me);
+
+        goal.Start();
     }
 
     public void AddWeapon(Weapon weapon)

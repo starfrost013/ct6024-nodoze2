@@ -135,13 +135,20 @@ class GoalPlanner
         {
             if (StatesMatch(action.preRequisites, root.worldState))
             {
-                Dictionary<string, bool> currentState = ApplyStateChange(parent.worldState, action.effects);
-                GoalPlanNode node = new(parent, action, parent.runningCost + action.GetCost(blackboard), currentState);
+                Dictionary<string, bool> worldStateToUse = worldState;
+                float costToUse = action.GetCost(blackboard);
 
-                if (StatesMatch(goal.goals, currentState))
+                if (parent != null)
                 {
-                    leaves.Add(node);
+                    worldStateToUse = parent.worldState;
+                    costToUse = parent.runningCost + costToUse;
                 }
+
+                Dictionary<string, bool> currentState = ApplyStateChange(worldStateToUse, action.effects);
+                GoalPlanNode node = new(parent, action, costToUse, currentState);
+
+                if (StatesMatch(goal.targetStates, currentState))
+                    leaves.Add(node);
                 else // give up on this action and build another set of actions
                 {
                     List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);

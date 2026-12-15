@@ -48,6 +48,12 @@ class EnemyCarAgent : Agent
         }
     }
 
+    internal override void Start()
+    {
+        goal = new PlayerKilledGoal();
+        base.Start();
+    }
+
     /// <summary>
     /// spawn this agent's car and go
     /// </summary>
@@ -59,8 +65,6 @@ class EnemyCarAgent : Agent
         availableActions.Add(new AttackAction());
         availableActions.Add(new PursueAction());
         availableActions.Add(new RoamAction());
-
-        goal = new PlayerKilledGoal();
     }
 
     public void AddMovement(CarAgentMoveAction action)
