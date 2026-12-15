@@ -4,10 +4,14 @@
 //
 
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 class UtilityAgent : Agent
 {
+    /// <summary>
+    /// TODO: sPLI
+    /// </summary>
     private const string UTILITYSYSTEM_PATH = "AI/UtilitySystem";
     private const int NUM_MOTIVES = 6; // ugh this sucks but is better than iterating through a list or hashtable of motives
 
@@ -30,7 +34,9 @@ class UtilityAgent : Agent
 
     // TODO: Create an INI file
     
-    private float discoveryRadius;
+    public float discoveryRadius = 100;
+
+    public float activationRadius = 5;
 
     private MotiveWeightSet currentMotive; 
 
@@ -43,11 +49,17 @@ class UtilityAgent : Agent
     public AnimationCurve funUrgency;
     public AnimationCurve hygieneUrgency;
 
-    internal override void Start()
-    {
-        // is this a bad way of doing it 
-        discoveryRadius = 100;
-    }
+    /// <summary>
+    /// uyeah
+    /// </summary>
+    public float speedPerTick = 0.3f;
+
+    public int hungerDeclinePerTick;
+    public int comfortDeclinePerTick;
+    public int energyDeclinePerTick;
+    public int bladderDeclinePerTick;
+    public int funDeclinePerTick;
+    public int hygieneDeclinePerTick;
 
 
     public List<MotiveAdvertiser> GetMotiveAdvertisersWithinRange()
@@ -195,7 +207,50 @@ class UtilityAgent : Agent
 
     internal override void FixedUpdate()
     {
+        hunger.FixedUpdate(this);
+        bladder.FixedUpdate(this);
+        fun.FixedUpdate(this);
+        comfort.FixedUpdate(this);
+        hygiene.FixedUpdate(this);
+        energy.FixedUpdate(this);
+
         if (currentTarget == null)
             currentTarget = GetNextAction();
+            
+        if (currentTarget != null)
+        {
+            Vector3 distance = currentTarget.transform.position - transform.position;
+            Vector3 direction = distance.normalized;
+
+            if (distance.magnitude < activationRadius)
+            {
+                switch (currentTarget.type)
+                {
+                    case MotiveType.Hunger:
+                        hunger.ApplyValueChange(currentTarget.amount);
+                        break;
+                    case MotiveType.Comfort:
+                        comfort.ApplyValueChange(currentTarget.amount);
+                        break;
+                    case MotiveType.Energy:
+                        energy.ApplyValueChange(currentTarget.amount);
+                        break;
+                    case MotiveType.Hygiene:
+                        hygiene.ApplyValueChange(currentTarget.amount);
+                        break;
+                    case MotiveType.Bladder:
+                        bladder.ApplyValueChange(currentTarget.amount);
+                        break;
+                    case MotiveType.Fun:
+                        fun.ApplyValueChange(currentTarget.amount);
+                        break;
+                }
+            }
+
+            
+            // move at the stated speed towards the object
+            transform.position += direction * speedPerTick;
+        }
+
     }
 };

@@ -41,6 +41,8 @@ class Motive
         value = newValue; 
     }
 
+    internal virtual void FixedUpdate(UtilityAgent agent) { }
+
     public void ApplyValueChange(int change)
     {
         value += change;
