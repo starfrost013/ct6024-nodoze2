@@ -212,7 +212,10 @@ class Agent : MonoBehaviour
         blackboard.Add(myHealAmount);
         blackboard.Add(me);
 
-        goal.Start();
+        if (goal == null)
+            Debug.Log("Agent has no goals - assuming coordinator agent. Won't do anything");
+        else
+            goal.Start();
     }
 
     public void AddWeapon(Weapon weapon)
@@ -235,6 +238,9 @@ class Agent : MonoBehaviour
 
     internal virtual void FixedUpdate()
     {
+        if (goal == null)
+            return;
+
         if (!goal.Achieved(blackboard.ExtractWorldStateBooleans()) // we achieved something or...
         || actionPlan.Count == 0) // we achieved nothing
             actionPlan = planner.Plan(blackboard, availableActions, goal);
@@ -260,6 +266,6 @@ class Agent : MonoBehaviour
     internal virtual Goal GetGoal()
     {
         Debug.LogWarning("WARNING : NO GOALS");
-        return new Goal(); // empty
+        return goal;
     } 
 }

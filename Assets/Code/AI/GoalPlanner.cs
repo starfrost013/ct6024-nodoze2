@@ -27,7 +27,6 @@ class GoalPlanNode
     /// </summary>
     internal Dictionary<string, bool> worldState { get; private set; }
 
-
     // should we have the world state here?
 
     public GoalPlanNode(GoalPlanNode parent, Action action, float runningCost, Dictionary<string, bool> worldState)
@@ -48,6 +47,13 @@ class GoalPlanner
     private Dictionary<string, bool> keysToAdd = new();
 
     /// <summary>
+    /// prevent the engine from crashing
+    /// </summary>
+    private int MAX_DEPTH = 100;
+
+    private bool maxDepthReached = true; 
+
+    /// <summary>
     /// Plan using the current blackboard
     /// </summary>
     /// <param name="blackboard">The blackboard ot plan from</param>
@@ -62,9 +68,10 @@ class GoalPlanner
                 usableActions.Add(action);
         }
 
-        List<GoalPlanNode> leaves = BuildPlanGraph(null, null, blackboard, availableActions, goal);
+        List<GoalPlanNode> leaves = BuildPlanGraph(null, null, blackboard, availableActions, goal, 0);
 
-        if (leaves.Count == 0)
+        if (leaves == null 
+        || leaves.Count == 0)
         {
             Debug.LogError("GOAP Action Planner did not find a plan...");    
             return null;
@@ -113,8 +120,23 @@ class GoalPlanner
     /// <param name="usableActions"></param>
     /// <param name="goal"></param>
     /// <returns></returns>
-    private List<GoalPlanNode> BuildPlanGraph(GoalPlanNode parent, List<GoalPlanNode> leavesList, Blackboard blackboard, List<Action> usableActions, Goal goal)
+    private List<GoalPlanNode> BuildPlanGraph(GoalPlanNode parent, List<GoalPlanNode> leavesList, Blackboard blackboard, List<Action> usableActions, Goal goal, int depth)
     {
+        if (maxDepthReached)
+        {
+            if (depth == 0)
+                maxDepthReached = false;
+
+            return null;
+        }
+        
+        if (depth > MAX_DEPTH)
+        {
+            Debug.LogWarning("GoalPlanner::BuildPlanGraph: Maximum depth of " + depth + " reached!");
+            maxDepthReached = true;    
+        }
+
+
         Dictionary<string, bool> worldState = blackboard.ExtractWorldStateBooleans();
 
         GoalPlanNode root;
@@ -152,7 +174,15 @@ class GoalPlanner
                 else // give up on this action and build another set of actions
                 {
                     List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);
-                    leaves = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal);
+
+                    if (actionsAfterGivingUp.Count == 0)
+                    {
+                        maxDepthReached = true;
+                        return leaves; // nothing to do
+                    }
+
+                    depth++;
+                    leaves = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal, depth);
                 }
             }
         }
@@ -162,15 +192,18 @@ class GoalPlanner
 
     private List<Action> GiveUpOnAction(List<Action> actions, Action removeMe)
     {
-        List<Action> newActions = actions;
-
-        foreach (Action action in actions)
+        for (int i = 0; i < actions.Count; i++)
         {
-            if (action != removeMe)
-                newActions.Remove(action);
+            Action action = actions[i];
+
+            if (action == removeMe)
+            {
+                actions.Remove(action);
+                i--;
+            }
         }
 
-        return newActions;
+        return actions;
     }
 
     private Dictionary<string, bool> ApplyStateChange(Dictionary<string, bool> test, Dictionary<string, bool> change)
