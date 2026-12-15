@@ -39,14 +39,16 @@ class RoamAction : Action
                 currentPathIndex = 1;
             else
             {
-                Debug.Log("RoamAction::Pwerform - ");
-                return ActionState.Done;
+                Debug.Log("RoamAction::Perform - Nothing to do!");
+                state = ActionState.Done;
+                return state;
             }
 
             finalPosition = currentPath.corners[currentPath.corners.Length - 1];
             myAgent.target = currentPath.corners[0];
             
-            return ActionState.InProgress;
+            state = ActionState.InProgress;
+            return state; 
         }
 
         if (currentPathIndex < currentPath.corners.Length)
@@ -64,10 +66,12 @@ class RoamAction : Action
                 myTransform.position += direction * Time.deltaTime * 2f; // move at a speed of 2 units per second
                 myAgent.target = currentPath.corners[currentPathIndex];
             }
-            return ActionState.InProgress;
+            
+            state = ActionState.InProgress;
+            return state;
         }
 
-
-        return ActionState.Done;  // todo : change this to an ENUM!!
+        state = ActionState.Done;  // todo : change this to an ENUM!!
+        return state;
     }
 }

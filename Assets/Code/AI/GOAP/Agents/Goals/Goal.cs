@@ -14,5 +14,6 @@ class Goal
         set { _goals = value; } 
     }
 
+    internal virtual void Reset(Agent agent) { }
     internal virtual bool Achieved(Dictionary<string, bool> worldState) { return false; }
 }

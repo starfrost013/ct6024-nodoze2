@@ -12,7 +12,7 @@ class EnemyCarAgent : Agent
     /// This is the individual car that this enemy cat has
     /// </summary>
     private CarDead car;
-    private List<CarAgentMoveAction> actions = new();
+    private List<CarAgentMoveAction> movements = new();
     internal Vector3 target = Vector3.negativeInfinity; // negative inifnity
 
     internal float targetStopDistance = 1.0f; // temp
@@ -54,16 +54,23 @@ class EnemyCarAgent : Agent
     public void Spawn(GameObject carToInstantiate)
     {
         car = CarDead.GetUndeadCloneOfCar(carToInstantiate);
+
+        availableActions.Add(new HealAction());
+        availableActions.Add(new AttackAction());
+        availableActions.Add(new PursueAction());
+        availableActions.Add(new RoamAction());
+
+        goal = new PlayerKilledGoal();
     }
 
     public void AddMovement(CarAgentMoveAction action)
     {
-        actions.Add(action);
+        movements.Add(action);
     }
 
     internal bool AnyMovementsLeft()
     {
-        return actions.Count == 0;
+        return movements.Count == 0;
     }
 
     /// <summary>
@@ -103,7 +110,7 @@ class EnemyCarAgent : Agent
 
             CarAgentMoveAction action = new(moveFlags, 1);
 
-            actions.Add(action);
+            movements.Add(action);
         } 
     }
 
@@ -115,9 +122,9 @@ class EnemyCarAgent : Agent
 
         List<CarAgentMoveAction> actionsToRemove = new();
 
-        for (int i = 0; i < actions.Count; i++)
+        for (int i = 0; i < movements.Count; i++)
         {
-            CarAgentMoveAction action = actions[i];
+            CarAgentMoveAction action = movements[i];
 
             if (action.ticks >= action.lifetime)
                 actionsToRemove.Add(action);
@@ -151,6 +158,6 @@ class EnemyCarAgent : Agent
         }
 
         foreach (CarAgentMoveAction action in actionsToRemove)
-            actions.Remove(action);
+            movements.Remove(action);
     }
 }

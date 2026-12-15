@@ -70,12 +70,15 @@ class PursueAction : Action
         if (!started)
         {
             myAgent.target = myTransform.Get().position;
-            return ActionState.InProgress;
+            state = ActionState.InProgress;
+            return state; 
         }
 
         if (started && myAgent.atTarget)
-            return ActionState.Done; // shouldn't ened to reset everything as this action is done
+            state = ActionState.Done; // shouldn't ened to reset everything as this action is done
         else
-            return ActionState.InProgress;
+            state = ActionState.InProgress;
+
+        return state;
     }
 }

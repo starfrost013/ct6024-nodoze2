@@ -23,6 +23,8 @@ class HealAction : Action
     {
         BlackboardObject<int> health = board.Get<int>("MyHealth");
         health.Set(health.Get() + board.Get<int>("MyHealAmount").Get());
-        return ActionState.Done;
+        
+        state = ActionState.Done;
+        return state;
     }
 }

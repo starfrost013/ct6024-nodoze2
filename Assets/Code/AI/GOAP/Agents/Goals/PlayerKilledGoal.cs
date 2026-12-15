@@ -7,6 +7,15 @@ using System.Text;
 /// 
 /// This goal is the blah balh...
 /// </summary>
-internal class PlayerKilledGoal
+internal class PlayerKilledGoal : Goal
 {
+
+    internal override bool Achieved(Dictionary<string, bool> worldState)
+    {
+        bool playerIsDead = worldState["PlayerIsDead"];
+
+        return playerIsDead;
+    }
+
+
 }

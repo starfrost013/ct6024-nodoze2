@@ -33,6 +33,11 @@ class Action
     internal Dictionary<string, bool> effects = new(); 
 
     /// <summary>
+    /// Indicates that this action is done
+    /// </summary>
+    internal ActionState state;
+    
+    /// <summary>
     /// Determines the pre-requisites of this goal
     /// </summary>
     /// <returns></returns>

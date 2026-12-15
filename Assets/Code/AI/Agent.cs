@@ -1,5 +1,9 @@
 using System.Collections.Generic;
+using NUnit.Framework.Internal;
+using Unity.IO.LowLevel.Unsafe;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.UI;
 
 /// <summary>
 /// Agent (October 1, 2026)
@@ -33,6 +37,18 @@ class Agent : MonoBehaviour
     /// heal amount 
     /// </summary>
     protected int healAmount;
+
+    /// <summary>
+    /// The action plan!
+    /// </summary>
+    protected Queue<Action> actionPlan = new();
+
+    protected List<Action> availableActions = new();
+
+    protected Goal goal; 
+
+    // protected considered same as internal for purposes of determining if a method is higher accessibility so just create a method
+    internal Blackboard GetBlackboard() { return blackboard; }
 
     internal virtual void Start()
     {
@@ -214,9 +230,25 @@ class Agent : MonoBehaviour
 
     }
 
+
     internal virtual void FixedUpdate()
     {
-        
+        if (!goal.Achieved(blackboard.ExtractWorldStateBooleans()) // we achieved something or...
+        || actionPlan.Count == 0) // we achieved nothing
+            actionPlan = planner.Plan(blackboard, availableActions, goal);
+
+        Action action = actionPlan.Peek();
+
+        if (action == null)
+            Debug.LogError("NULL action somehow ended up in the action?!");
+        else
+        {
+            ActionState state = action.Perform(blackboard);
+
+            if (state == ActionState.Done)
+                actionPlan.Dequeue();
+ 
+        }
     }
 
     /// <summary>
