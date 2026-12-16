@@ -9,8 +9,14 @@ using UnityEngine;
 
 class AttackAction : Action
 {
-    private int MINIMUM_ATTACK_DISTANCE = 100;
+    private int MINIMUM_ATTACK_DISTANCE = 10;
     private float distance;
+
+    public AttackAction()
+    {
+        preRequisites.Add("PlayerInRange", true);
+        effects.Add("PlayerIsDead", true);
+    }   
 
     public override bool CheckPrerequisites(Blackboard board)
     { 
@@ -30,5 +36,13 @@ class AttackAction : Action
             cost += 3.0f + (0.5f * (30 - health.Get()));
 
         return cost; 
+    }
+
+    public override ActionState Perform(Blackboard board)
+    {
+        BlackboardObject<int> playerHealth = board.Get<int>("PlayerHealth");
+
+        playerHealth.Set(playerHealth.Get() - 15); // TEMP
+        return ActionState.Done;
     }
 }

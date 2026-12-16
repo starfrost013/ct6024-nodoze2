@@ -62,12 +62,6 @@ class GoalPlanner
         // In the future it could be a hash se tor something. BUt we'll optimise later...
         List<Action> usableActions = new(availableActions);
 
-        foreach (Action action in availableActions)
-        {
-            if (action.CheckPrerequisites(blackboard))
-                usableActions.Add(action);
-        }
-
         List<GoalPlanNode> leaves = BuildPlanGraph(null, null, blackboard, availableActions, goal, 0);
 
         if (leaves == null 

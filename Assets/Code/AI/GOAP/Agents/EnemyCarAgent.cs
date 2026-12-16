@@ -50,7 +50,6 @@ class EnemyCarAgent : Agent
 
     internal override void Start()
     {
-        goal = new PlayerKilledGoal();
         base.Start();
     }
 
@@ -116,6 +115,21 @@ class EnemyCarAgent : Agent
 
             movements.Add(action);
         } 
+    }
+
+    internal override Goal HorribleTerribleHackyGoalPrioritiser()
+    {
+        HealAction ohno = new();
+
+        if (ohno.CheckPrerequisites(blackboard))
+            return new IAmHealthyGoal();
+        else
+        {
+            PursueAction pursue = new();
+            if (pursue.CheckPrerequisites(blackboard))
+                return new PlayerKilledGoal();
+        }
+        return new IAmRoamingGoal();
     }
 
     internal override void FixedUpdate()

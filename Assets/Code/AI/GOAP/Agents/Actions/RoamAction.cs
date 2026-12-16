@@ -13,6 +13,11 @@ class RoamAction : Action
     private int currentPathIndex = 0;
     private Vector3 finalPosition;
 
+    public RoamAction()
+    {
+        preRequisites.Add("PlayerInSight", false);
+    }
+
     public override bool CheckPrerequisites(Blackboard board)
     {
         return true; // temp

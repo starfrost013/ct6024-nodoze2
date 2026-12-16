@@ -19,6 +19,12 @@ class PursueAction : Action
 
     private int inProgressTimer = 0;
 
+    public PursueAction()
+    {
+        preRequisites.Add("PlayerInSight", true);
+        effects.Add("PlayerInSight", false);
+    }
+
     public override bool CheckPrerequisites(Blackboard board)
     {
         // determine the player's 

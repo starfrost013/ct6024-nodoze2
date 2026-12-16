@@ -1,9 +1,11 @@
-using System.Collections.Generic;
 using NUnit.Framework.Internal;
+using System.Collections.Generic;
 using Unity.IO.LowLevel.Unsafe;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.UI;
+using static UnityEditor.ShaderGraph.Internal.KeywordDependentCollection;
 
 /// <summary>
 /// Agent (October 1, 2026)
@@ -45,7 +47,9 @@ class Agent : MonoBehaviour
 
     protected List<Action> availableActions = new();
 
-    protected Goal goal; 
+    private int MINIMUM_RANGE_DISTANCE = 2;
+
+    private int MINIMUM_VISIBILITY_DISTANCE = 50;
 
     // protected considered same as internal for purposes of determining if a method is higher accessibility so just create a method
     internal Blackboard GetBlackboard() { return blackboard; }
@@ -56,6 +60,19 @@ class Agent : MonoBehaviour
 
         //add some common blackboard items
         BlackboardObject<bool> playerIsDead = new("PlayerIsDead", (() => GameManager.player.carInWorld.health == 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
+        BlackboardObject<bool> playerInRange = new("PlayerInRange", (() =>
+        {
+            float distance = Pathfinding.GetDistance(blackboard.Get<Transform>("PlayerTransform").Get().position, blackboard.Get<Transform>("MyTransform").Get().position);
+            return (distance <= MINIMUM_RANGE_DISTANCE);
+
+        }));
+        BlackboardObject<bool> playerInSight = new("PlayerInSight", (() =>
+        {
+            float distance = Pathfinding.GetDistance(blackboard.Get<Transform>("PlayerTransform").Get().position, blackboard.Get<Transform>("MyTransform").Get().position);
+            return (distance <= MINIMUM_VISIBILITY_DISTANCE);
+
+        }));
+
         BlackboardObject<bool> iAmHealed = new("IAmHealed", (() => health < 25));
         BlackboardObject<float> playerHealth = new("PlayerHealth", (() => GameManager.player.carInWorld.health), (delegate (float value) { GameManager.player.carInWorld.health = value; }));
 
@@ -196,12 +213,14 @@ class Agent : MonoBehaviour
         },
         delegate (Agent value)
         {
-            Debug.LogWarning("Nothing will happen here (MyAgent::Set)");
+            Debug.LogWarning("Nothing will happen here! (MyAgent::Set)");
         });
 
         blackboard.Add(playerIsDead);
         blackboard.Add(playerHealth);
         blackboard.Add(iAmHealed);
+        blackboard.Add(playerInRange);
+        blackboard.Add(playerInSight);
         blackboard.Add(playerWeapon0Name);
         blackboard.Add(playerWeapon1Name);
         blackboard.Add(playerWeapon2Name);
@@ -213,11 +232,6 @@ class Agent : MonoBehaviour
         blackboard.Add(myHealth);
         blackboard.Add(myHealAmount);
         blackboard.Add(me);
-
-        if (goal == null)
-            Debug.Log("Agent has no goals - assuming coordinator agent. Won't do anything");
-        else
-            goal.Start();
     }
 
     public void AddWeapon(Weapon weapon)
@@ -240,6 +254,8 @@ class Agent : MonoBehaviour
 
     internal virtual void FixedUpdate()
     {
+        Goal goal = HorribleTerribleHackyGoalPrioritiser();
+
         if (goal == null)
             return;
 
@@ -263,17 +279,11 @@ class Agent : MonoBehaviour
     
             }      
         }
-
-
     }
 
-    /// <summary>
-    /// return the goal effects on the world state
-    /// </summary>
-    /// <returns></returns>
-    internal virtual Goal GetGoal()
+    internal virtual Goal HorribleTerribleHackyGoalPrioritiser()
     {
-        Debug.LogWarning("WARNING : NO GOALS");
-        return goal;
-    } 
+        Debug.LogError("The horrible terrible hacky goal prioritiser has not been implemented for this agent. This is a problem.");
+        return null; 
+    }
 }

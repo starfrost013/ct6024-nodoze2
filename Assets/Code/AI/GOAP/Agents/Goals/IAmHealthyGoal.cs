@@ -20,6 +20,4 @@ internal class IAmHealthyGoal : Goal
 
         return iAmHealed;
     }
-
-
 }

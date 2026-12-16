@@ -6,6 +6,12 @@
 /// </summary>
 class HealAction : Action
 {
+    public HealAction()
+    {
+        preRequisites.Add("IAmHealed", false);
+        effects.Add("IAmHealed", true);
+    }
+
     public override bool CheckPrerequisites(Blackboard board)
     {
         BlackboardObject<int> health = board.Get<int>("MyHealth");
@@ -16,7 +22,12 @@ class HealAction : Action
     {
         // scale with the cost of the "attack" action
         BlackboardObject<int> health = board.Get<int>("MyHealth");
-        return (0.9f * ((health.Get() - 25)) / 2); // priorities above everything else at 1 health.
+
+        int healthForCalc = health.Get() - 25;
+        if (healthForCalc < 0)
+            healthForCalc = 0;  
+
+        return (0.9f * (healthForCalc / 2)); // priorities above everything else at 1 health.
     }
 
     public override ActionState Perform(Blackboard board)
