@@ -231,6 +231,7 @@ class UtilityAgent : Agent
 
                 // move at the stated speed towards the object
                 transform.position += direction * speedPerTick;
+                transform.localRotation = Quaternion.LookRotation(direction);
 
                 if (distance.magnitude < activationRadius)
                 {
