@@ -56,7 +56,7 @@ class Agent : MonoBehaviour
 
         //add some common blackboard items
         BlackboardObject<bool> playerIsDead = new("PlayerIsDead", (() => GameManager.player.carInWorld.health == 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
-        BlackboardObject<bool> playerIsHealed = new("PlayerIsHealed", (() => health < 25));
+        BlackboardObject<bool> iAmHealed = new("IAmHealed", (() => health < 25));
         BlackboardObject<float> playerHealth = new("PlayerHealth", (() => GameManager.player.carInWorld.health), (delegate (float value) { GameManager.player.carInWorld.health = value; }));
 
         BlackboardObject<string> playerWeapon0Name = new("PlayerWeapon0Name", () => {
@@ -201,6 +201,7 @@ class Agent : MonoBehaviour
 
         blackboard.Add(playerIsDead);
         blackboard.Add(playerHealth);
+        blackboard.Add(iAmHealed);
         blackboard.Add(playerWeapon0Name);
         blackboard.Add(playerWeapon1Name);
         blackboard.Add(playerWeapon2Name);
