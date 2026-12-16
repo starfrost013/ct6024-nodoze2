@@ -22,24 +22,20 @@ class UtilityAgent : Agent
     protected FunMotive fun = new();
     protected HygieneMotive hygiene = new();
 
-    class MotiveWeightSet
-    {
-        float weightHunger;  
-        float weightComfort;  
-        float weightEnergy;  
-        float weightBladder;  
-        float weightFun;  
-        float weightHygiene;
-    };
+    enum UtilityPhase
+    { 
+        Find,
+        Move,
+        Use,
+    }
 
     // TODO: Create an INI file
-    
+
     public float discoveryRadius = 100;
 
-    public float activationRadius = 5;
+    public float activationRadius = 0.3f;
 
-    private MotiveWeightSet currentMotive; 
-
+    private MotiveAdvertiser lastTarget;
     private MotiveAdvertiser currentTarget; 
 
     public AnimationCurve hungerUrgency;
@@ -61,6 +57,11 @@ class UtilityAgent : Agent
     public int funDeclinePerTick;
     public int hygieneDeclinePerTick;
 
+    public int useTimeMs = 1500;
+
+    private Timer useTimer = new(); 
+
+    private UtilityPhase phase; 
 
     public List<MotiveAdvertiser> GetMotiveAdvertisersWithinRange()
     {
@@ -69,7 +70,7 @@ class UtilityAgent : Agent
 
         foreach (Collider collider in hitColliders)
         {
-            MotiveAdvertiser motiveAdvertiser = collider.GetComponent<MotiveAdvertiser>();
+            MotiveAdvertiser motiveAdvertiser = collider.gameObject.GetComponent<MotiveAdvertiser>();
             
             if (motiveAdvertiser != null)
             {
@@ -191,7 +192,8 @@ class UtilityAgent : Agent
             foreach (MotiveAdvertiser advertiser in advertisers)
             {
                 if (advertiser.type == selectedAdvertiserType
-                && advertiser.amount > maxAmount)
+                && advertiser.amount > maxAmount
+                && advertiser != lastTarget)
                 {
                     candidate = advertiser;
                     maxAmount = advertiser.amount; 
@@ -214,43 +216,67 @@ class UtilityAgent : Agent
         hygiene.FixedUpdate(this);
         energy.FixedUpdate(this);
 
-        if (currentTarget == null)
-            currentTarget = GetNextAction();
-            
-        if (currentTarget != null)
+        switch (phase)
         {
-            Vector3 distance = currentTarget.transform.position - transform.position;
-            Vector3 direction = distance.normalized;
+            case UtilityPhase.Find:
+                currentTarget = GetNextAction();
 
-            if (distance.magnitude < activationRadius)
-            {
-                switch (currentTarget.type)
+                if (currentTarget != null)
+                    phase = UtilityPhase.Move;
+
+                break;
+            case UtilityPhase.Move:
+                Vector3 distance = currentTarget.transform.position - transform.position;
+                Vector3 direction = distance.normalized;
+
+                // move at the stated speed towards the object
+                transform.position += direction * speedPerTick;
+
+                if (distance.magnitude < activationRadius)
                 {
-                    case MotiveType.Hunger:
-                        hunger.ApplyValueChange(currentTarget.amount);
-                        break;
-                    case MotiveType.Comfort:
-                        comfort.ApplyValueChange(currentTarget.amount);
-                        break;
-                    case MotiveType.Energy:
-                        energy.ApplyValueChange(currentTarget.amount);
-                        break;
-                    case MotiveType.Hygiene:
-                        hygiene.ApplyValueChange(currentTarget.amount);
-                        break;
-                    case MotiveType.Bladder:
-                        bladder.ApplyValueChange(currentTarget.amount);
-                        break;
-                    case MotiveType.Fun:
-                        fun.ApplyValueChange(currentTarget.amount);
-                        break;
-                }
-            }
+                    switch (currentTarget.type)
+                    {
+                        case MotiveType.Hunger:
+                            Debug.Log("Hunger was increased by " + currentTarget.amount);
+                            hunger.ApplyValueChange(currentTarget.amount);
+                            break;
+                        case MotiveType.Comfort:
+                            Debug.Log("Comfort was increased by " + currentTarget.amount);
+                            comfort.ApplyValueChange(currentTarget.amount);
+                            break;
+                        case MotiveType.Energy:
+                            Debug.Log("Energy was increased by " + currentTarget.amount);
+                            energy.ApplyValueChange(currentTarget.amount);
+                            break;
+                        case MotiveType.Hygiene:
+                            Debug.Log("Hygiene was increased by " + currentTarget.amount);
+                            hygiene.ApplyValueChange(currentTarget.amount);
+                            break;
+                        case MotiveType.Bladder:
+                            Debug.Log("Bladder was increased by " + currentTarget.amount);
+                            bladder.ApplyValueChange(currentTarget.amount);
+                            break;
+                        case MotiveType.Fun:
+                            Debug.Log("Fun was increased by " + currentTarget.amount);
+                            fun.ApplyValueChange(currentTarget.amount);
+                            break;
+                    }
 
-            
-            // move at the stated speed towards the object
-            transform.position += direction * speedPerTick;
+                    lastTarget = currentTarget;
+                    phase = UtilityPhase.Use;
+                    useTimer.Start(useTimeMs);
+                }
+
+                break;
+            case UtilityPhase.Use:
+                if (useTimer.IsDone())
+                {
+                    useTimer.Reset();
+                    phase = UtilityPhase.Find; // fin the next thing that we ened to do
+                }
+                break;
         }
+
 
     }
 };

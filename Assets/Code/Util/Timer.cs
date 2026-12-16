@@ -78,6 +78,7 @@ internal class Timer
     internal void Reset()
     {
         stopwatch.Reset();
+        isDone = false; 
     }
 
     /// <summary>
@@ -86,6 +87,7 @@ internal class Timer
     internal void Restart()
     {
         stopwatch.Restart();
+        isDone = false; 
         startFunc?.Invoke(); 
     }
 
@@ -97,5 +99,7 @@ internal class Timer
     {
         // stop the tier
         stopwatch.Stop(); 
+
+        
     }
 }
