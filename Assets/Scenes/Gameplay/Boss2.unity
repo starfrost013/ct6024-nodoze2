@@ -289,18 +289,6 @@ PrefabInstance:
       value: Fridge01
       objectReference: {fileID: 0}
     - target: {fileID: 8009683388519497523, guid: a759842a18897e0b1b3fcae5d7fd83b8, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8009683388519497523, guid: a759842a18897e0b1b3fcae5d7fd83b8, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8009683388519497523, guid: a759842a18897e0b1b3fcae5d7fd83b8, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8009683388519497523, guid: a759842a18897e0b1b3fcae5d7fd83b8, type: 3}
       propertyPath: m_LocalPosition.x
       value: -34.601498
       objectReference: {fileID: 0}
@@ -450,18 +438,6 @@ PrefabInstance:
       value: Toilet01
       objectReference: {fileID: 0}
     - target: {fileID: 3233391999998544159, guid: f1068daff66e96f0e8e2458a30ccecea, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3233391999998544159, guid: f1068daff66e96f0e8e2458a30ccecea, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3233391999998544159, guid: f1068daff66e96f0e8e2458a30ccecea, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3233391999998544159, guid: f1068daff66e96f0e8e2458a30ccecea, type: 3}
       propertyPath: m_LocalPosition.x
       value: -40.49
       objectReference: {fileID: 0}
@@ -520,7 +496,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 340608565075090669, guid: 91e22117fac57664cb3ba679010a2a74, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.04241728
+      value: 0.052
       objectReference: {fileID: 0}
     - target: {fileID: 340608565075090669, guid: 91e22117fac57664cb3ba679010a2a74, type: 3}
       propertyPath: m_LocalPosition.z

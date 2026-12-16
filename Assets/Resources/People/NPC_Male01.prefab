@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 1999807408192773621}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.54175, y: -0.02, z: 7.52137}
+  m_LocalPosition: {x: -27.84, y: -0.038, z: 7.52137}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -47,6 +47,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9564d629d8338041aad81e6712c25ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UtilityAgent
+  discoveryRadius: 100
+  activationRadius: 5
   hungerUrgency:
     serializedVersion: 2
     m_Curve:
@@ -254,6 +256,13 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  speedPerTick: 0.3
+  hungerDeclinePerTick: -2
+  comfortDeclinePerTick: -1
+  energyDeclinePerTick: -1
+  bladderDeclinePerTick: -2
+  funDeclinePerTick: -1
+  hygieneDeclinePerTick: -1
 --- !u!1 &2292399097090409676
 GameObject:
   m_ObjectHideFlags: 0
