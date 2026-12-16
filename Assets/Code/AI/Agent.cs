@@ -56,6 +56,7 @@ class Agent : MonoBehaviour
 
         //add some common blackboard items
         BlackboardObject<bool> playerIsDead = new("PlayerIsDead", (() => GameManager.player.carInWorld.health == 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
+        BlackboardObject<bool> playerIsHealed = new("PlayerIsHealed", (() => health < 25));
         BlackboardObject<float> playerHealth = new("PlayerHealth", (() => GameManager.player.carInWorld.health), (delegate (float value) { GameManager.player.carInWorld.health = value; }));
 
         BlackboardObject<string> playerWeapon0Name = new("PlayerWeapon0Name", () => {
@@ -243,20 +244,26 @@ class Agent : MonoBehaviour
 
         if (!goal.Achieved(blackboard.ExtractWorldStateBooleans()) // we achieved something or...
         || actionPlan.Count == 0) // we achieved nothing
+        {
             actionPlan = planner.Plan(blackboard, availableActions, goal);
-
-        Action action = actionPlan.Peek();
-
-        if (action == null)
-            Debug.LogError("NULL action somehow ended up in the action?!");
+        }
         else
         {
-            ActionState state = action.Perform(blackboard);
+            Action action = actionPlan.Peek();
 
-            if (state == ActionState.Done)
-                actionPlan.Dequeue();
- 
+            if (action == null)
+                Debug.LogError("NULL action somehow ended up in the action?!");
+            else
+            {
+                ActionState state = action.Perform(blackboard);
+
+                if (state == ActionState.Done)
+                    actionPlan.Dequeue();
+    
+            }      
         }
+
+
     }
 
     /// <summary>

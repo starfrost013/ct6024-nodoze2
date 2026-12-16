@@ -51,7 +51,7 @@ class GoalPlanner
     /// </summary>
     private int MAX_DEPTH = 100;
 
-    private bool maxDepthReached = true; 
+    private bool maxDepthReached = false; 
 
     /// <summary>
     /// Plan using the current blackboard
@@ -60,7 +60,7 @@ class GoalPlanner
     internal Queue<Action> Plan(Blackboard blackboard, List<Action> availableActions, Goal goal)
     {
         // In the future it could be a hash se tor something. BUt we'll optimise later...
-        List<Action> usableActions = new();
+        List<Action> usableActions = new(availableActions);
 
         foreach (Action action in availableActions)
         {
@@ -74,7 +74,7 @@ class GoalPlanner
         || leaves.Count == 0)
         {
             Debug.LogError("GOAP Action Planner did not find a plan...");    
-            return null;
+            return new(); // return an empty queue
         }
 
         GoalPlanNode cheapest = null;
@@ -173,16 +173,8 @@ class GoalPlanner
                     leaves.Add(node);
                 else // give up on this action and build another set of actions
                 {
-                    List<Action> actionsAfterGivingUp = GiveUpOnAction(usableActions, action);
-
-                    if (actionsAfterGivingUp.Count == 0)
-                    {
-                        maxDepthReached = true;
-                        return leaves; // nothing to do
-                    }
-
                     depth++;
-                    leaves = BuildPlanGraph(node, leaves, blackboard, actionsAfterGivingUp, goal, depth);
+                    leaves = BuildPlanGraph(node, leaves, blackboard, usableActions, goal, depth);
                 }
             }
         }
@@ -190,25 +182,9 @@ class GoalPlanner
         return leaves; 
     }
 
-    private List<Action> GiveUpOnAction(List<Action> actions, Action removeMe)
-    {
-        for (int i = 0; i < actions.Count; i++)
-        {
-            Action action = actions[i];
-
-            if (action == removeMe)
-            {
-                actions.Remove(action);
-                i--;
-            }
-        }
-
-        return actions;
-    }
-
     private Dictionary<string, bool> ApplyStateChange(Dictionary<string, bool> test, Dictionary<string, bool> change)
     {
-        Dictionary<string, bool> finalState = test;
+        Dictionary<string, bool> finalState = new(test);
 
         foreach (var kv in change)
         {
@@ -250,7 +226,10 @@ class GoalPlanner
         {
             foreach (var kv2 in target)
             {
-                if (kv.Value != kv2.Value)
+                if (!target.TryGetValue(kv.Key, out bool value))
+                    return false;
+
+                if (value != kv2.Value)
                     return false; 
             }
         }

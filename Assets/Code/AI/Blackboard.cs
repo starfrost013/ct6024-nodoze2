@@ -10,7 +10,7 @@ using UnityEngine;
 
 class BlackboardObject<T>
 {
-    public BlackboardObject(string name, Func<T> get, Action<T> set)
+    public BlackboardObject(string name, Func<T> get, Action<T> set = null)
     {
         this.name = name;
         this.getter = get;
@@ -37,7 +37,7 @@ class BlackboardObject<T>
     {
         if (getter == null)
         {
-            Debug.LogError("BlackboardObject::Set - HEY! This blackboard object IS POINTLESS!!!");
+            Debug.LogError("BlackboardObject::Set - This blackboard object doesn't actually have a setter");
             return;
         }
         else

@@ -4,7 +4,7 @@
 [Progression]
 
 ; The number of levels to load
-NumLevels = 5
+NumLevels = 6
 
 ; level id = scene name
 Level0 = Level0

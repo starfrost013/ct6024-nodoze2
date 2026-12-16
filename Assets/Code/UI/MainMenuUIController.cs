@@ -22,6 +22,12 @@ class MainMenuUIController : MonoBehaviour
         GameManager.SetGameState(GameManager.GameModeEnum.CarSelectMenu);
     }
 
+    public void Boss2Clicked()
+    {
+        ProgressionManager.SetLevel("Boss1"); // auto advance
+        GameManager.SetGameState(GameManager.GameModeEnum.CarSelectMenu);        
+    }
+
     public void ExitClicked()
     {
         GameManager.Shutdown();
