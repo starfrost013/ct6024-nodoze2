@@ -9,7 +9,7 @@ using System.Text;
 /// </summary>
 internal class PlayerKilledGoal : Goal
 {  
-    internal override void Start()
+    public PlayerKilledGoal()
     {
         targetStates.Add("PlayerIsDead", true);
     }

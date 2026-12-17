@@ -85,6 +85,8 @@ class EnemyCarAgent : Agent
         Vector3 direction = (noVertTargetPos - noVertMyPos).normalized;
     
         atTarget = (distance <= targetStopDistance);
+        Debug.Log("Distance " + distance + " Target SD " + targetStopDistance);
+
         CarAgentMoveType moveFlags = CarAgentMoveType.None;
 
         if (atTarget)

@@ -13,7 +13,7 @@ class PursueAction : Action
     /// <summary>
     /// move for a amx number of 9k frames
     /// </summary>
-    private const int MAX_STEPS = 9000;
+    private const int MAX_STEPS = 120;
 
     private int inProgressTimer = 0;
 
@@ -22,21 +22,12 @@ class PursueAction : Action
     public PursueAction()
     {
         preRequisites.Add("PlayerInSight", true);
-        effects.Add("PlayerInSight", false);
+        effects.Add("PlayerInRange", true);
     }
 
     public override bool CheckPrerequisites(Blackboard board)
     {
-        // determine the player's 
-        BlackboardObject<Transform> playerTransform = board.Get<Transform>("PlayerTransform");
-        BlackboardObject<Transform> myTransform = board.Get<Transform>("MyTransform");
-
-        if (Pathfinding.CanWeReachSomewhere(playerTransform.Get().position, myTransform.Get().position))
-        {
-            return true;
-        }
-
-        return false; 
+        return board.Get<bool>("PlayerInSight").Get(); 
     }
 
     public override float GetCost(Blackboard board)

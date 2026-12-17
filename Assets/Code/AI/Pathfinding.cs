@@ -20,11 +20,10 @@ static class Pathfinding
 
         if (found)
         {
-            if (path.status == NavMeshPathStatus.PathComplete)
-                return false;
+            return path.status == NavMeshPathStatus.PathComplete;
         }
 
-        return true; 
+        return false; 
     }
 
     public static float GetDistance(Vector3 start, Vector3 target)

@@ -113,7 +113,7 @@ class GoalPlanner
             if (depth == 0)
                 maxDepthReached = false;
 
-            return null;
+            return leavesList;
         }
         
         if (depth > MAX_DEPTH)
@@ -121,16 +121,20 @@ class GoalPlanner
             Debug.LogWarning("GoalPlanner::BuildPlanGraph: Maximum depth of " + depth + " reached!");
             maxDepthReached = true;    
         }
-
-
-        Dictionary<string, bool> worldState = blackboard.ExtractWorldStateBooleans();
-
-        GoalPlanNode root;
+        
+        Dictionary<string, bool> worldState;
+        GoalPlanNode currentNode;
 
         if (parent == null)
-            root = new(null, null, 0, worldState);
-        else    
-            root = parent;
+        {
+            worldState = blackboard.ExtractWorldStateBooleans();
+            currentNode = new(null, null, 0, worldState);
+        }
+        else
+        {
+            worldState = parent.worldState;
+            currentNode = parent;
+        }
 
         List<GoalPlanNode> leaves;
 
@@ -141,14 +145,14 @@ class GoalPlanner
 
         foreach (Action action in usableActions)
         {
-            if (StatesMatch(action.preRequisites, root.worldState))
+            if (StatesMatch(action.preRequisites, currentNode.worldState))
             {
                 Dictionary<string, bool> worldStateToUse = worldState;
                 float costToUse = action.GetCost(blackboard);
 
                 if (parent != null)
                 {
-                    worldStateToUse = parent.worldState;
+                    worldStateToUse = currentNode.worldState;
                     costToUse = parent.runningCost + costToUse;
                 }
 
@@ -158,10 +162,7 @@ class GoalPlanner
                 if (StatesMatch(goal.targetStates, currentState))
                     leaves.Add(node);
                 else // give up on this action and build another set of actions
-                {
-                    depth++;
-                    leaves = BuildPlanGraph(node, leaves, blackboard, usableActions, goal, depth);
-                }
+                    leaves = BuildPlanGraph(node, leaves, blackboard, usableActions, goal, depth + 1);
             }
         }
 
@@ -181,7 +182,6 @@ class GoalPlanner
     private bool StatesMatch(Dictionary<string, bool> toTest, Dictionary<string, bool> target)
     {
         // immediately returns
-        // O(n^2) DAMIMT !!!!
         foreach (var kv in toTest)
         {
             if (!target.TryGetValue(kv.Key, out bool value))

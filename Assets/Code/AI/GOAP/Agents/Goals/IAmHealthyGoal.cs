@@ -9,7 +9,7 @@ using System.Text;
 /// </summary>
 internal class IAmHealthyGoal : Goal
 {
-    internal override void Start()
+    public IAmHealthyGoal()
     {
         targetStates.Add("IAmHealed", true);
     }

@@ -58,7 +58,7 @@ class Agent : MonoBehaviour
         AIManager.Add(this);
 
         //add some common blackboard items
-        BlackboardObject<bool> playerIsDead = new("PlayerIsDead", (() => GameManager.player.carInWorld.health == 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
+        BlackboardObject<bool> playerIsDead = new("PlayerIsDead", (() => GameManager.player.carInWorld.health <= 0), (delegate (bool value) { if (value) GameManager.player.carInWorld.health = 0; }));
         BlackboardObject<bool> playerInRange = new("PlayerInRange", (() =>
         {
             float distance = Pathfinding.GetDistance(blackboard.Get<Transform>("PlayerTransform").Get().position, blackboard.Get<Transform>("MyTransform").Get().position);
@@ -258,11 +258,8 @@ class Agent : MonoBehaviour
         if (goal == null)
             return;
 
-        if (goal.Achieved(blackboard.ExtractWorldStateBooleans()) // we achieved something or...
-        || actionPlan.Count == 0) // we achieved nothing
-        {
+        if (actionPlan.Count == 0) // we achieved nothing
             actionPlan = planner.Plan(blackboard, availableActions, goal);
-        }
         else
         {
             Action action = actionPlan.Peek();
@@ -275,7 +272,9 @@ class Agent : MonoBehaviour
 
                 if (state == ActionState.Done)
                     actionPlan.Dequeue();
-    
+
+                if (goal.Achieved(blackboard.ExtractWorldStateBooleans())) // we achieved something or...
+                    actionPlan.Clear();     
             }      
         }
     }
