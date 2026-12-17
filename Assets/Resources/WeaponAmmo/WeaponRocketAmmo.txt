@@ -3,6 +3,7 @@
 
 [Tuning]
 
-VelocityTowardsTarget = 3.0 ; it does some basic vector 
+VelocityTowardsTarget = 0.1 ; it does some basic vector 
 Damage = 15                 ; damage on hit to the victim
-Lifespan = 1800             ; lifespan in ticks (60/second) of the rocket before it dies
+TimeToLive = 450	        ; lifespan in ticks (60/second) of the rocket before it dies
+MinimumHitDistance = 1		; the minimum hit distance

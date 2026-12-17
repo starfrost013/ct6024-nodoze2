@@ -1,0 +1,17 @@
+[Spawn]
+
+NumOfCars = 8
+CarSpawnTime = 5000
+NumOfPickups = 10
+NewPickupsPerPhase = 3
+
+PickupRadiusX = 80
+PickupRadiusY = 0.1
+PickupRadiusZ = 80
+
+TargetStopDistance = 3
+SteeringAngleDeadzone = 15
+MaxMoveForwardAngle = 80
+
+EnemyCarWeaponCount = 1
+EnemyCarWeapon0 = Rocket Launcher

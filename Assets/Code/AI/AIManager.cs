@@ -94,6 +94,16 @@ static class AIManager
         return numAgentsOfType;
     }
 
+    public static int GetNumAgentsExcludingType<T>() where T : Agent
+    {
+        int numAgentsExcludingType = 0;
+        foreach (Agent agent in agents)
+        {
+            if (!(agent is T))
+                numAgentsExcludingType++;
+        }   
+        return numAgentsExcludingType;
+    }   
 
     public static void FireEvent(AIEventType evt)
     {

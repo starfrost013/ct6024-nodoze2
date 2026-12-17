@@ -123,6 +123,8 @@ public class Weapon : Item
             {
                 Attack attack = AttackFactory.InstantiateAttack(attackName);
 
+                attack.weapon = this;
+
                 if (attack == null)
                     Debug.LogWarning("Weapon::LoadConfig - Attack " + i + " (" + attackName + ")" + " doesn't exist!");
                 else
@@ -164,6 +166,8 @@ public class Weapon : Item
                 middlePressed = Mouse.current.middleButton.isPressed;
                 break;
         }
+        
+        // TODO: Reload Time
 
         if (attacks.Count > 0 && leftPressed) // todo: reload
             attacks[0].Execute();
@@ -199,7 +203,7 @@ public class Weapon : Item
     
     void OnCollisionEnter(Collision other)
     {
-         foreach (Attack attack in attacks)
+        foreach (Attack attack in attacks)
         {
             if (attack.active)
                 attack.OnCollisionEnter(other);

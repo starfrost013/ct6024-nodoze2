@@ -7,6 +7,8 @@
 // The inventory ui is controlled here. Each individual tile has this script attached; this is ENTIRELY VISUAL AND HAS NO RELATION TO THE ACTUAL INVENTORY SYSTEMN
 
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
 
 class InventoryUIController : MonoBehaviour
@@ -23,8 +25,37 @@ class InventoryUIController : MonoBehaviour
         inventoryImage = transform.parent.transform.Find("InventoryImage" + inventoryIndex).gameObject.GetComponent<Image>();
     }
 
+    private KeyControl GetNewInputSystemKeyFromIndex()
+    {
+        if (!Keyboard.current.anyKey.isPressed)
+            return null;  
+
+        return Keyboard.current.FindKeyOnCurrentKeyboardLayout(('0') + inventoryIndex.ToString()) as KeyControl;
+
+    }
+
+    private void Update()
+    {
+        GameManager.player.stats.inventory.UpdateItems();
+    }
+
     void FixedUpdate()
     {
+        GameManager.player.stats.inventory.FixedUpdateItems();
+
+        // respond to key indicated on ui
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.anyKey.isPressed)
+            {
+                KeyControl key = GetNewInputSystemKeyFromIndex();
+                if (key != null && key.wasPressedThisFrame)
+                {
+                    OnClick();
+                }
+            }   
+        }
+
         // hacky       
         if (item != null
         && inventoryIndex < GameManager.player.stats.inventory.items.Count)

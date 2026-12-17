@@ -56,7 +56,6 @@ class AttackRocket : Attack
         bool success = float.TryParse(ConfigParser.GetValue("Tuning", "VelocityTowardsTarget"), out velocityTowardsTarget)
         | int.TryParse(ConfigParser.GetValue("Tuning", "Damage"), out damage)
         | int.TryParse(ConfigParser.GetValue("Tuning", "TimeToLive"), out timeToLive);
-
         if (!success)
         {
             Debug.LogError("AttackRocket::Load - Rocket configuration INI file was missing some tuning parameters...the weapon won't work!");
@@ -68,6 +67,7 @@ class AttackRocket : Attack
 
     public override void Execute()
     {
+        Reset();
         base.Execute();
 
         if (gameObject == null)
@@ -78,9 +78,15 @@ class AttackRocket : Attack
 
     private void Reset()
     {
-        deathTimer = 0; 
+        // opnly allow firing one rocket at once
+        if (gameObjectInWorld == null)
+            return;
+
+        deathTimer = 0;
+
         GameObject.Destroy(gameObjectInWorld);
-        gameObjectInWorld = GameObject.Instantiate(gameObject, weapon.transform.position, Quaternion.identity);
+        gameObjectInWorld = null;
+        phase = AttackPhase.Idle;
     }
 
     public override void FixedUpdate()
@@ -93,7 +99,7 @@ class AttackRocket : Attack
             case AttackPhase.Idle:
                 break;
             case AttackPhase.Fire:
-                gameObjectInWorld = GameObject.Instantiate(gameObject, weapon.transform.position, Quaternion.identity);
+                gameObjectInWorld = GameObject.Instantiate(gameObject, GameManager.player.carInWorld.transform.position, Camera.main.transform.rotation);
                 
                 targetDirection = gameObject.transform.position;
                 targetDirection.Normalize();
@@ -101,7 +107,7 @@ class AttackRocket : Attack
                 phase = AttackPhase.Travelling;
                 break;
             case AttackPhase.Travelling:
-                gameObject.transform.position += targetDirection * velocityTowardsTarget;
+                gameObjectInWorld.transform.position += targetDirection * velocityTowardsTarget;
                 
                 if (deathTimer > timeToLive)
                 {
@@ -125,7 +131,7 @@ class AttackRocket : Attack
         if (car != null)
         {
             Debug.Log("Hit a car");
-            car.health -= velocityTowardsTarget;
+            car.health -= damage;
         }
         
         Reset();

@@ -25,7 +25,7 @@ class RaceBoss1 : RaceBasic
     {
         style.fontSize = 22;
         GUI.color = Color.white;
-        GUI.Label(new Rect(0, 100, 250, 50), "Remaining Enemies: " + AIManager.GetNumAgentsOfType<EnemyCarAgent>());
+        GUI.Label(new Rect(0, 100, 250, 50), "Remaining Enemies: " + AIManager.GetNumAgentsExcludingType<BossCoordinatorAgent>());
         GUI.Label(new Rect(0, 125, 250, 50), "Health: " + GameManager.player.car.health);
     }
 
