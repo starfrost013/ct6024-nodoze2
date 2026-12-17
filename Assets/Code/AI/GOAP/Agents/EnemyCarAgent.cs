@@ -168,6 +168,9 @@ class EnemyCarAgent : Agent
             }
 
             action.ticks++; // increases by 1 above max in case where it is about to be removed, but this is ok
+
+            // its a struct so we need to write it back
+            movements[i] = action;
         }
 
         foreach (CarAgentMoveAction action in actionsToRemove)
