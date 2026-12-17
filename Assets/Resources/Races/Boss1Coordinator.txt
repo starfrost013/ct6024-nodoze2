@@ -1,6 +1,6 @@
 [Spawn]
 
-NumOfCars = 2
+NumOfCars = 8
 CarSpawnTime = 5000
 NumOfPickups = 10
 NewPickupsPerPhase = 3
