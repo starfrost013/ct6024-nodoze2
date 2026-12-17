@@ -71,11 +71,6 @@ class EnemyCarAgent : Agent
         movements.Add(action);
     }
 
-    internal bool AnyMovementsLeft()
-    {
-        return movements.Count == 0;
-    }
-
     /// <summary>
     /// for when eg roamaction wants us to move somewhere
     /// </summary>

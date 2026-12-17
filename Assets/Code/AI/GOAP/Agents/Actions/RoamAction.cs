@@ -38,7 +38,7 @@ class RoamAction : Action
 
         if (currentPath == null)
         {
-            currentPath = Pathfinding.CalculatePath(board.Get<Transform>("MyPosition").Get().position, board.Get<Transform>("myPosition").Get().position + randomDirection);
+            currentPath = Pathfinding.CalculatePath(myTransform.position, myTransform.position + randomDirection);
 
             if (currentPath.corners.Length > 1)
                 currentPathIndex = 1;

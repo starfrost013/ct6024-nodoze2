@@ -41,12 +41,6 @@ class GoalPlanNode
 class GoalPlanner
 {
     /// <summary>
-    /// this is a stupid thing to reduce the amount of heap memory use
-    /// </summary>
-    private List<string> keysToRemove = new();
-    private Dictionary<string, bool> keysToAdd = new();
-
-    /// <summary>
     /// prevent the engine from crashing
     /// </summary>
     private int MAX_DEPTH = 100;
@@ -90,10 +84,8 @@ class GoalPlanner
         // iterate in reverse over everything
         while (currentNode != null)
         {
-            while (currentNode.action != null)
-            {
+            if (currentNode.action != null)
                 planList.Add(currentNode.action);
-            }
 
             currentNode = currentNode.parent;
         }
@@ -181,34 +173,8 @@ class GoalPlanner
         Dictionary<string, bool> finalState = new(test);
 
         foreach (var kv in change)
-        {
-            bool exists = false; 
+            finalState[kv.Key] = kv.Value;
 
-            foreach (var kv2 in test)
-            {
-                if (kv2.Equals(kv))
-                {
-                    exists = true; 
-                    keysToAdd.Add(kv.Key, kv.Value);
-                    keysToRemove.Add(kv2.Key);
-                    break;
-                }
-            }
-        
-            
-            if (!exists)
-                keysToAdd.Add(kv.Key, kv.Value);
-        }
-
-        foreach (string key in keysToRemove)
-            finalState.Remove(key);
-
-        foreach (var kv in keysToAdd)
-            finalState.Add(kv.Key, kv.Value);
-
-        keysToRemove.Clear();
-        keysToAdd.Clear();
-        
         return finalState;
     }
 
@@ -218,14 +184,11 @@ class GoalPlanner
         // O(n^2) DAMIMT !!!!
         foreach (var kv in toTest)
         {
-            foreach (var kv2 in target)
-            {
-                if (!target.TryGetValue(kv.Key, out bool value))
-                    return false;
+            if (!target.TryGetValue(kv.Key, out bool value))
+                return false;
 
-                if (value != kv2.Value)
-                    return false; 
-            }
+            if (value != kv.Value)
+                return false;
         }
 
         return true;

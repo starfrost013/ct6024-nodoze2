@@ -10,14 +10,14 @@ using UnityEngine;
 /// </summary>
 class PursueAction : Action
 {
-    private bool started = false;
-
     /// <summary>
     /// move for a amx number of 9k frames
     /// </summary>
     private const int MAX_STEPS = 9000;
 
     private int inProgressTimer = 0;
+
+    private bool started = false;
 
     public PursueAction()
     {
@@ -77,6 +77,7 @@ class PursueAction : Action
         {
             myAgent.target = myTransform.Get().position;
             state = ActionState.InProgress;
+            started = true; 
             return state; 
         }
 

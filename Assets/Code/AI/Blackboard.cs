@@ -35,7 +35,7 @@ class BlackboardObject<T>
 
     public void Set(T value)
     {
-        if (getter == null)
+        if (setter == null)
         {
             Debug.LogError("BlackboardObject::Set - This blackboard object doesn't actually have a setter");
             return;
