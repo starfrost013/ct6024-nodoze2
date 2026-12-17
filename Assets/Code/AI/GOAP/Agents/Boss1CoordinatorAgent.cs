@@ -59,6 +59,7 @@ class Boss1CoordinatorAgent : BossCoordinatorAgent
 
                 carAgent.targetStopDistance = coordinator.targetStopDistance;
                 carAgent.steeringAngleDeadzone = coordinator.steeringAngleDeadzone;
+                carAgent.health = 100;
             }
             
         }

@@ -15,8 +15,8 @@ class EnemyCarAgent : Agent
     private List<CarAgentMoveAction> movements = new();
     internal Vector3 target = Vector3.negativeInfinity; // negative inifnity
 
-    internal float targetStopDistance = 1.0f; // temp
-    internal float steeringAngleDeadzone = 1.0f; // temp
+    internal float targetStopDistance = 0.2f; // temp
+    internal float steeringAngleDeadzone = 10.0f; // temp
     internal float maxMoveForwardAngle = 80.0f;
 
     internal bool atTarget = false;
@@ -98,15 +98,15 @@ class EnemyCarAgent : Agent
             float angle = Vector3.SignedAngle(noVertForward, direction, Vector3.up);
 
             // TODO : detect when near wall...
-            if (Mathf.Abs(angle) > maxMoveForwardAngle)
+            if (Mathf.Abs(angle) < maxMoveForwardAngle)
                 moveFlags |= CarAgentMoveType.Forward;
 
-            if (angle < steeringAngleDeadzone)
+            if (angle < -steeringAngleDeadzone)
                 moveFlags |= CarAgentMoveType.SteerLeft;
             else if (angle > steeringAngleDeadzone)
                 moveFlags |= CarAgentMoveType.SteerRight;
 
-            CarAgentMoveAction action = new(moveFlags, 1);
+            CarAgentMoveAction action = new(moveFlags, 1);  
 
             movements.Add(action);
         } 

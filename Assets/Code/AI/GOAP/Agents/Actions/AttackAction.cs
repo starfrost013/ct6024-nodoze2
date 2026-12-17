@@ -30,17 +30,17 @@ class AttackAction : Action
         BlackboardObject<int> health = board.Get<int>("MyHealth");
 
         // slope slightly
-        float cost = 3.0f + (0.01f * (MINIMUM_ATTACK_DISTANCE - distance));
+        float cost = 1.0f + (0.01f * (MINIMUM_ATTACK_DISTANCE - distance));
 
         if (health.Get() < 30)
-            cost += 3.0f + (0.5f * (30 - health.Get()));
+            cost += 1.0f + (0.5f * (30 - health.Get()));
 
         return cost; 
     }
 
     public override ActionState Perform(Blackboard board)
     {
-        BlackboardObject<int> playerHealth = board.Get<int>("PlayerHealth");
+        BlackboardObject<float> playerHealth = board.Get<float>("PlayerHealth");
 
         playerHealth.Set(playerHealth.Get() - 15); // TEMP
         return ActionState.Done;

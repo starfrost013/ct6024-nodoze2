@@ -55,11 +55,11 @@ class PursueAction : Action
 
             float distance = Pathfinding.GetDistance(playerTransform.Get().position, myTransform.Get().position);
 
-            return 1.0f + (distance / 100.0f); // scale the cost based on distance, in order to prioritize closer targets
+            return 1.0f + (distance / 10.0f); // scale the cost based on distance, in order to prioritize closer targets
         }
         else
         {
-            return 10.0f; // high cost if we can't reach the player
+            return 8.0f; // high cost if we can't reach the player
         }   
     }
 

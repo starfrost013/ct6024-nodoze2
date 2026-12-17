@@ -32,7 +32,7 @@ class Agent : MonoBehaviour
     /// <summary>
     /// this agent's health
     /// </summary>
-    protected int health;
+    internal int health;
 
     /// <summary>
     /// heal amount 
@@ -258,7 +258,7 @@ class Agent : MonoBehaviour
         if (goal == null)
             return;
 
-        if (!goal.Achieved(blackboard.ExtractWorldStateBooleans()) // we achieved something or...
+        if (goal.Achieved(blackboard.ExtractWorldStateBooleans()) // we achieved something or...
         || actionPlan.Count == 0) // we achieved nothing
         {
             actionPlan = planner.Plan(blackboard, availableActions, goal);
