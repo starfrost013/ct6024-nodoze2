@@ -11,7 +11,7 @@ PickupRadiusZ = 80
 
 [Behaviour]
 
-TargetStopDistance = 1
+TargetStopDistance = 0.9
 SteeringAngleDeadzone = 15
 MaxMoveForwardAngle = 80
 

@@ -60,7 +60,11 @@ class PursueAction : Action
         BlackboardObject<Transform> myTransform = board.Get<Transform>("PlayerTransform");
 
         if (inProgressTimer >= MAX_STEPS)
+        {
             inProgressTimer = 0;
+            started = false; 
+            return ActionState.Done; // kill this action. will try to pursue again in the next instance of this acxtion
+        }
 
         inProgressTimer++;
 

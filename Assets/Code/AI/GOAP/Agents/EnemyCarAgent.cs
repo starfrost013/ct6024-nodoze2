@@ -78,11 +78,13 @@ class EnemyCarAgent : Agent
     {
         // ignore height difference
 
-        Vector3 noVertMyPos = new(transform.position.x, 0, transform.position.z);
+        Vector3 noVertMyPos = new(car.transform.position.x, 0, car.transform.position.z);
         Vector3 noVertTargetPos = new(target.x, 0, target.z);
 
-        float distance = (noVertTargetPos - noVertMyPos).magnitude;
-        Vector3 direction = (noVertTargetPos - noVertMyPos).normalized;
+        Vector3 vectorToTarget = (noVertTargetPos - noVertMyPos);
+
+        Vector3 direction = vectorToTarget.normalized;
+        float distance = vectorToTarget.magnitude;
     
         atTarget = (distance <= targetStopDistance);
         Debug.Log("Distance " + distance + " Target SD " + targetStopDistance);
@@ -129,11 +131,14 @@ class EnemyCarAgent : Agent
         return new IAmRoamingGoal();
     }
 
+    internal void Update()
+    {
+        ApplyMovementsToTarget();
+    }
+
     internal override void FixedUpdate()
     {
         base.FixedUpdate();
-
-        ApplyMovementsToTarget();
 
         List<CarAgentMoveAction> actionsToRemove = new();
 
