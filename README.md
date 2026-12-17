@@ -1,2 +1,1 @@
-# Welcome to Papa John's Project (Not Dominos, Worse Trackmania, I'm not sure what name there is)
-
+# CT6024 - NoDoze2 GOAP/Utility AI Demonstration
